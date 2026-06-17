@@ -327,9 +327,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-
 <script src="engine_v12.js"></script>
 <script>
 // ========== Config ==========
-var API_BASE = 'https://webapi.sporttery.cn';  // 体彩API直连
 var allMatches = [];
-var USE_BUILTIN_MATCHES = true;  // 使用内嵌最新赔率数据
 var selectedIdx = -1;
 var refreshTimer = null;
 var isLiveData = false;
@@ -340,7 +338,6 @@ window.addEventListener('DOMContentLoaded', function() {
   bindOddsInputs();
   loadMatches();
   loadCalibrations();
-  startAutoRefresh();
 });
 
 function bindOddsInputs() {
@@ -364,63 +361,14 @@ function updateOddsBadge() {
   }
 }
 
-// ========== 内嵌最新赔率数据 (2026-06-18) ==========
-var BUILTIN_MATCHES = [{"id":"周三021","num":3021,"date":"2026-06-18","time":"01:00","league":"世界杯","home":"葡萄牙","away":"刚果金","handicap":"-2","spf_win":1.13,"spf_draw":5.86,"spf_lose":13.5,"rqspf_win":2.52,"rqspf_draw":3.75,"rqspf_lose":2.16,"handicap_val":-2},{"id":"周三022","num":3022,"date":"2026-06-18","time":"04:00","league":"世界杯","home":"英格兰","away":"巴拿马","handicap":"-3","spf_win":null,"spf_draw":null,"spf_lose":null,"rqspf_win":2.01,"rqspf_draw":4.25,"rqspf_lose":2.52,"handicap_val":-3},{"id":"周三023","num":3023,"date":"2026-06-18","time":"07:00","league":"世界杯","home":"加纳","away":"苏格兰","handicap":"0","spf_win":2.73,"spf_draw":3.0,"spf_lose":2.35,"rqspf_win":null,"rqspf_draw":null,"rqspf_lose":null,"handicap_val":0},{"id":"周三024","num":3024,"date":"2026-06-18","time":"22:30","league":"世界杯","home":"克罗地亚","away":"乌兹别克","handicap":"-1","spf_win":1.47,"spf_draw":3.85,"spf_lose":5.4,"rqspf_win":2.46,"rqspf_draw":3.35,"rqspf_lose":2.36,"handicap_val":-1},{"id":"周四001","num":4001,"date":"2026-06-19","time":"01:00","league":"世界杯","home":"哥伦比亚","away":"捷克","handicap":"-1","spf_win":null,"spf_draw":null,"spf_lose":null,"rqspf_win":3.02,"rqspf_draw":3.55,"rqspf_lose":1.94,"handicap_val":-1},{"id":"周四002","num":4002,"date":"2026-06-19","time":"04:00","league":"世界杯","home":"南非","away":"瑞士","handicap":"+1","spf_win":5.4,"spf_draw":3.75,"spf_lose":1.48,"rqspf_win":2.25,"rqspf_draw":3.35,"rqspf_lose":2.59,"handicap_val":1},{"id":"周四003","num":4003,"date":"2026-06-19","time":"07:00","league":"世界杯","home":"波黑","away":"加拿大","handicap":"+1","spf_win":5.05,"spf_draw":3.75,"spf_lose":1.51,"rqspf_win":2.17,"rqspf_draw":3.35,"rqspf_lose":2.71,"handicap_val":1},{"id":"周四004","num":4004,"date":"2026-06-19","time":"22:30","league":"世界杯","home":"土耳其","away":"巴拉圭","handicap":"-1","spf_win":null,"spf_draw":null,"spf_lose":null,"rqspf_win":2.59,"rqspf_draw":3.45,"rqspf_lose":2.21,"handicap_val":-1}];
-
-function parseMatchesFromAPI(api_data) {
-  var matches = [];
-  var matchList = (api_data.value && api_data.value.matchInfoList) || [];
-  matchList.forEach(function(day) {
-    (day.subMatchList || []).forEach(function(m) {
-      var had = m.had || {}, hhad = m.hhad || {};
-      var hasSPF = had.h && had.h !== '--' && had.h !== '';
-      var hasHHAD = hhad.h && hhad.h !== '--' && hhad.h !== '';
-      if (!hasSPF && !hasHHAD) return;
-      var gl = hhad.goalLine || '0';
-      matches.push({
-        id: m.matchNumStr || '', num: m.matchNum || '',
-        date: m.matchDate || '', time: (m.matchTime || '').slice(0,5),
-        league: m.leagueAbbName || '', home: m.homeTeamAbbName || '',
-        away: m.awayTeamAbbName || '', handicap: gl,
-        handicap_val: parseFloat(gl) || 0,
-        spf_win: hasSPF ? parseFloat(had.h) : null,
-        spf_draw: hasSPF ? parseFloat(had.d) : null,
-        spf_lose: hasSPF ? parseFloat(had.a) : null,
-        rqspf_win: hasHHAD ? parseFloat(hhad.h) : null,
-        rqspf_draw: hasHHAD ? parseFloat(hhad.d) : null,
-        rqspf_lose: hasHHAD ? parseFloat(hhad.a) : null,
-      });
-    });
-  });
-  return matches;
-}
+// ========== 内嵌比赛数据 ==========
+var BUILTIN_MATCHES = [{"id":"周三021","date":"2026-06-18","time":"01:00","league":"世界杯","home":"葡萄牙","away":"刚果金","handicap":"-2","handicap_val":-2},{"id":"周三022","date":"2026-06-18","time":"04:00","league":"世界杯","home":"英格兰","away":"克罗地亚","handicap":"-1","handicap_val":-1},{"id":"周三023","date":"2026-06-18","time":"07:00","league":"世界杯","home":"加纳","away":"巴拿马","handicap":"-1","handicap_val":-1},{"id":"周三024","date":"2026-06-18","time":"10:00","league":"世界杯","home":"乌兹别克","away":"哥伦比亚","handicap":"+1","handicap_val":0},{"id":"周三201","date":"2026-06-17","time":"23:00","league":"芬超","home":"赫尔辛基","away":"国际图尔","handicap":"-1","handicap_val":-1},{"id":"周三202","date":"2026-06-17","time":"23:00","league":"芬超","home":"坦山猫","away":"雅罗","handicap":"-1","handicap_val":-1},{"id":"周三203","date":"2026-06-17","time":"23:00","league":"芬超","home":"TPS图尔","away":"库奥皮奥","handicap":"+1","handicap_val":0},{"id":"周三204","date":"2026-06-18","time":"02:00","league":"芬超","home":"赫尔火花","away":"拉赫蒂","handicap":"-1","handicap_val":-1},{"id":"周三205","date":"2026-06-18","time":"02:00","league":"芬超","home":"塞伊奈","away":"瓦萨","handicap":"-1","handicap_val":-1},{"id":"周四025","date":"2026-06-19","time":"00:00","league":"世界杯","home":"捷克","away":"南非","handicap":"-1","handicap_val":-1},{"id":"周四026","date":"2026-06-19","time":"03:00","league":"世界杯","home":"瑞士","away":"波黑","handicap":"-1","handicap_val":-1},{"id":"周四027","date":"2026-06-19","time":"06:00","league":"世界杯","home":"加拿大","away":"卡塔尔","handicap":"-1","handicap_val":-1},{"id":"周四028","date":"2026-06-19","time":"09:00","league":"世界杯","home":"墨西哥","away":"韩国","handicap":"-1","handicap_val":-1},{"id":"周四201","date":"2026-06-18","time":"17:59","league":"芬超","home":"AC奥卢","away":"玛丽港","handicap":"-1","handicap_val":-1},{"id":"周五029","date":"2026-06-20","time":"03:00","league":"世界杯","home":"美国","away":"澳大利亚","handicap":"-1","handicap_val":-1},{"id":"周五030","date":"2026-06-20","time":"06:00","league":"世界杯","home":"苏格兰","away":"摩洛哥","handicap":"+1","handicap_val":0},{"id":"周五031","date":"2026-06-20","time":"08:30","league":"世界杯","home":"巴西","away":"海地","handicap":"-2","handicap_val":-2},{"id":"周五032","date":"2026-06-20","time":"11:00","league":"世界杯","home":"土耳其","away":"巴拉圭","handicap":"-1","handicap_val":-1}];
 
 // ========== Data Loading ==========
 function loadMatches() {
-  updateStatus('loading');
-  
-  // 先尝试直连体彩API
-  fetch('https://webapi.sporttery.cn/gateway/uniform/football/getMatchCalculatorV1.qry?channel=c&poolCode=hhad,had')
-    .then(function(r) { return r.json(); })
-    .then(function(api_data) {
-      var matches = parseMatchesFromAPI(api_data);
-      if (matches.length > 0) {
-        allMatches = matches;
-        renderMatchList();
-        updateStatus('live', matches.length);
-      } else {
-        useBuiltin();
-      }
-    })
-    .catch(function() {
-      useBuiltin();
-    });
-  
-  function useBuiltin() {
-    allMatches = BUILTIN_MATCHES;
-    renderMatchList();
-    updateStatus('cached', BUILTIN_MATCHES.length, ' (内嵌数据)');
-  }
+  allMatches = BUILTIN_MATCHES;
+  renderMatchList();
+  updateStatus('ready', allMatches.length);
 }
 
 function updateStatus(state, count, label) {
@@ -428,30 +376,10 @@ function updateStatus(state, count, label) {
   var info = document.getElementById('statusInfo');
   var cnt = document.getElementById('matchCount');
   
-  if (state === 'live') {
-    dot.className = 'live-dot';
-    info.innerHTML = '✅ 竞彩实时数据已连接 <span class="badge-src badge-live">体彩官网</span>';
-    cnt.textContent = count + '场比赛';
-    document.getElementById('updateTime').textContent = '数据源: sporttery.cn · 实时更新';
-  } else if (state === 'cached') {
-    dot.className = 'live-dot off';
-    info.innerHTML = '⚠️ 使用缓存数据' + (label||'') + ' <span class="badge-src badge-cached">缓存</span>';
-    cnt.textContent = (count||0) + '场比赛';
-  } else if (state === 'loading') {
-    dot.className = 'live-dot';
-    info.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px"></span> 获取赔率中...';
-  } else {
-    dot.className = 'live-dot off';
-    info.innerHTML = '❌ 无法连接体彩服务器 <span class="badge-src badge-ai">离线模式</span>';
-  }
-}
-
-function startAutoRefresh() {
-  if (refreshTimer) clearInterval(refreshTimer);
-  refreshTimer = setInterval(function() {
-    console.log('[V12] 自动刷新赔率...');
-    refreshOdds(true);
-  }, 2 * 60 * 1000);
+  dot.className = 'live-dot';
+  info.innerHTML = '📋 竞彩对阵表 <span class="badge-src badge-live">手动输入赔率</span>';
+  cnt.textContent = count + '场比赛';
+  document.getElementById('updateTime').textContent = '赔率请手动输入，预测引擎自动计算';
 }
 
 // ========== Render Match List ==========
@@ -485,8 +413,7 @@ function renderMatchList() {
     var m = allMatches[i];
     var sel = selectedIdx === i ? ' sel' : '';
     var hasSPF = m.spf_win !== null && m.spf_win !== undefined;
-    var statusIcon = hasSPF ? '<span style="color:#22c55e">已开售</span>' : 
-      (m.rqspf_win ? '<span style="color:#eab308">仅让球</span>' : '<span style="color:#ef4444">待开</span>');
+    var statusIcon = '<span style="color:#94a3b8">让' + (m.handicap||'0') + '</span>';
     
     // Check if calibrated
     var calib = calibrationsMap[m.id];
@@ -528,36 +455,12 @@ function esc(s) {
 function selectMatch(idx) {
   var m = allMatches[idx];
   if (!m) return;
-  
   selectedIdx = idx;
   renderMatchList();
-  
-  // Fill form
   document.getElementById('f_home').value = m.home;
   document.getElementById('f_away').value = m.away;
-  
-  var useRqspf = false;
-  if (m.spf_win !== null && m.spf_win !== undefined) {
-    document.getElementById('f_ho').value = m.spf_win;
-    document.getElementById('f_d').value = m.spf_draw;
-    document.getElementById('f_ao').value = m.spf_lose;
-  } else if (m.rqspf_win !== null && m.rqspf_win !== undefined) {
-    document.getElementById('f_ho').value = m.rqspf_win;
-    document.getElementById('f_d').value = m.rqspf_draw;
-    document.getElementById('f_ao').value = m.rqspf_lose;
-    useRqspf = true;
-  }
-  
-  isLiveData = !useRqspf;
-  updateOddsBadge();
+  // 不清空赔率，保留用户之前输入的值
   selectedHandicap = m.handicap_val !== undefined ? m.handicap_val : null;
-  
-  if (useRqspf) {
-    var b = document.getElementById('oddsBadge');
-    b.innerHTML += '<br><span style="font-size:.7em;color:#eab308">⚠ 该场未开售胜平负，使用让球赔率(让' + (m.handicap||'--') + ')</span>';
-  }
-  
-  // Auto predict
   runPredict();
 }
 
