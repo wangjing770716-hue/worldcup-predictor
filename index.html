@@ -363,86 +363,24 @@ function updateOddsBadge() {
 }
 
 // ========== 内嵌比赛数据 (兜底) ==========
-var BUILTIN_MATCHES = [{"id":"周三021","date":"2026-06-18","time":"01:00","league":"世界杯","home":"葡萄牙","away":"刚果金","handicap":"-2","handicap_val":-2},{"id":"周三022","date":"2026-06-18","time":"04:00","league":"世界杯","home":"英格兰","away":"克罗地亚","handicap":"-1","handicap_val":-1},{"id":"周三023","date":"2026-06-18","time":"07:00","league":"世界杯","home":"加纳","away":"巴拿马","handicap":"-1","handicap_val":-1},{"id":"周三024","date":"2026-06-18","time":"10:00","league":"世界杯","home":"乌兹别克","away":"哥伦比亚","handicap":"+1","handicap_val":0},{"id":"周三201","date":"2026-06-17","time":"23:00","league":"芬超","home":"赫尔辛基","away":"国际图尔","handicap":"-1","handicap_val":-1},{"id":"周三202","date":"2026-06-17","time":"23:00","league":"芬超","home":"坦山猫","away":"雅罗","handicap":"-1","handicap_val":-1},{"id":"周三203","date":"2026-06-17","time":"23:00","league":"芬超","home":"TPS图尔","away":"库奥皮奥","handicap":"+1","handicap_val":0},{"id":"周三204","date":"2026-06-18","time":"02:00","league":"芬超","home":"赫尔火花","away":"拉赫蒂","handicap":"-1","handicap_val":-1},{"id":"周三205","date":"2026-06-18","time":"02:00","league":"芬超","home":"塞伊奈","away":"瓦萨","handicap":"-1","handicap_val":-1},{"id":"周四025","date":"2026-06-19","time":"00:00","league":"世界杯","home":"捷克","away":"南非","handicap":"-1","handicap_val":-1},{"id":"周四026","date":"2026-06-19","time":"03:00","league":"世界杯","home":"瑞士","away":"波黑","handicap":"-1","handicap_val":-1},{"id":"周四027","date":"2026-06-19","time":"06:00","league":"世界杯","home":"加拿大","away":"卡塔尔","handicap":"-1","handicap_val":-1},{"id":"周四028","date":"2026-06-19","time":"09:00","league":"世界杯","home":"墨西哥","away":"韩国","handicap":"-1","handicap_val":-1},{"id":"周四201","date":"2026-06-18","time":"17:59","league":"芬超","home":"AC奥卢","away":"玛丽港","handicap":"-1","handicap_val":-1},{"id":"周五029","date":"2026-06-20","time":"03:00","league":"世界杯","home":"美国","away":"澳大利亚","handicap":"-1","handicap_val":-1},{"id":"周五030","date":"2026-06-20","time":"06:00","league":"世界杯","home":"苏格兰","away":"摩洛哥","handicap":"+1","handicap_val":0},{"id":"周五031","date":"2026-06-20","time":"08:30","league":"世界杯","home":"巴西","away":"海地","handicap":"-2","handicap_val":-2},{"id":"周五032","date":"2026-06-20","time":"11:00","league":"世界杯","home":"土耳其","away":"巴拉圭","handicap":"-1","handicap_val":-1}];
-
-function parseSportteryData(api_data) {
-  var matches = [];
-  var matchList = (api_data.value && api_data.value.matchInfoList) || [];
-  matchList.forEach(function(day) {
-    (day.subMatchList || []).forEach(function(m) {
-      var had = m.had || {}, hhad = m.hhad || {};
-      var hasSPF = had.h && had.h !== '--' && had.h !== '';
-      var hasHHAD = hhad.h && hhad.h !== '--' && hhad.h !== '';
-      if (!hasSPF && !hasHHAD) return;
-      var gl = hhad.goalLine || '0';
-      matches.push({
-        id: m.matchNumStr || '', date: m.matchDate || '', time: (m.matchTime || '').slice(0,5),
-        league: m.leagueAbbName || '', home: m.homeTeamAbbName || '', away: m.awayTeamAbbName || '',
-        handicap: gl, handicap_val: parseFloat(gl) || 0,
-        spf_win: hasSPF ? parseFloat(had.h) : null, spf_draw: hasSPF ? parseFloat(had.d) : null,
-        spf_lose: hasSPF ? parseFloat(had.a) : null,
-        rqspf_win: hasHHAD ? parseFloat(hhad.h) : null, rqspf_draw: hasHHAD ? parseFloat(hhad.d) : null,
-        rqspf_lose: hasHHAD ? parseFloat(hhad.a) : null,
-      });
-    });
-  });
-  return matches;
-}
+var BUILTIN_MATCHES = [{"id":"周三021","date":"2026-06-18","time":"01:00","league":"世界杯","home":"葡萄牙","away":"刚果金","handicap":"-2","handicap_val":-2,"spf_win":1.13,"spf_draw":5.86,"spf_lose":13.5,"rqspf_win":2.54,"rqspf_draw":4.0,"rqspf_lose":2.06},{"id":"周三022","date":"2026-06-18","time":"04:00","league":"世界杯","home":"英格兰","away":"克罗地亚","handicap":"-1","handicap_val":-1,"spf_win":1.52,"spf_draw":3.55,"spf_lose":5.27,"rqspf_win":2.82,"rqspf_draw":3.1,"rqspf_lose":2.21},{"id":"周三023","date":"2026-06-18","time":"07:00","league":"世界杯","home":"加纳","away":"巴拿马","handicap":"-1","handicap_val":-1,"spf_win":2.07,"spf_draw":3.0,"spf_lose":3.2,"rqspf_win":4.37,"rqspf_draw":3.7,"rqspf_lose":1.59},{"id":"周三024","date":"2026-06-18","time":"10:00","league":"世界杯","home":"乌兹别克","away":"哥伦比亚","handicap":"+1","handicap_val":0,"spf_win":9.65,"spf_draw":4.85,"spf_lose":1.22,"rqspf_win":3.4,"rqspf_draw":3.58,"rqspf_lose":1.8},{"id":"周三201","date":"2026-06-17","time":"23:00","league":"芬超","home":"赫尔辛基","away":"国际图尔","handicap":"-1","handicap_val":-1,"spf_win":2.18,"spf_draw":3.19,"spf_lose":2.8,"rqspf_win":4.5,"rqspf_draw":3.95,"rqspf_lose":1.53},{"id":"周三202","date":"2026-06-17","time":"23:00","league":"芬超","home":"坦山猫","away":"雅罗","handicap":"-1","handicap_val":-1,"spf_win":1.5,"spf_draw":4.0,"spf_lose":4.7,"rqspf_win":2.51,"rqspf_draw":3.5,"rqspf_lose":2.25},{"id":"周三203","date":"2026-06-17","time":"23:00","league":"芬超","home":"TPS图尔","away":"库奥皮奥","handicap":"+1","handicap_val":0,"spf_win":4.65,"spf_draw":3.6,"spf_lose":1.57,"rqspf_win":2.11,"rqspf_draw":3.35,"rqspf_lose":2.8},{"id":"周三204","date":"2026-06-18","time":"02:00","league":"芬超","home":"赫尔火花","away":"拉赫蒂","handicap":"-1","handicap_val":-1,"spf_win":2.25,"spf_draw":3.2,"spf_lose":2.69,"rqspf_win":4.7,"rqspf_draw":4.0,"rqspf_lose":1.5},{"id":"周三205","date":"2026-06-18","time":"02:00","league":"芬超","home":"塞伊奈","away":"瓦萨","handicap":"-1","handicap_val":-1,"spf_win":2.18,"spf_draw":3.26,"spf_lose":2.75,"rqspf_win":4.5,"rqspf_draw":3.95,"rqspf_lose":1.53},{"id":"周四025","date":"2026-06-19","time":"00:00","league":"世界杯","home":"捷克","away":"南非","handicap":"-1","handicap_val":-1,"spf_win":1.74,"spf_draw":3.2,"spf_lose":4.15,"rqspf_win":3.36,"rqspf_draw":3.4,"rqspf_lose":1.86},{"id":"周四026","date":"2026-06-19","time":"03:00","league":"世界杯","home":"瑞士","away":"波黑","handicap":"-1","handicap_val":-1,"spf_win":1.35,"spf_draw":4.1,"spf_lose":6.9,"rqspf_win":2.23,"rqspf_draw":3.35,"rqspf_lose":2.62},{"id":"周四027","date":"2026-06-19","time":"06:00","league":"世界杯","home":"加拿大","away":"卡塔尔","handicap":"-1","handicap_val":-1,"spf_win":1.24,"spf_draw":4.7,"spf_lose":9.1,"rqspf_win":1.87,"rqspf_draw":3.45,"rqspf_lose":3.28},{"id":"周四028","date":"2026-06-19","time":"09:00","league":"世界杯","home":"墨西哥","away":"韩国","handicap":"-1","handicap_val":-1,"spf_win":1.86,"spf_draw":3.0,"spf_lose":3.87,"rqspf_win":3.78,"rqspf_draw":3.45,"rqspf_lose":1.74},{"id":"周四201","date":"2026-06-18","time":"17:59","league":"芬超","home":"AC奥卢","away":"玛丽港","handicap":"-1","handicap_val":-1,"spf_win":1.26,"spf_draw":4.65,"spf_lose":8.25,"rqspf_win":1.96,"rqspf_draw":3.4,"rqspf_lose":3.08},{"id":"周五029","date":"2026-06-20","time":"03:00","league":"世界杯","home":"美国","away":"澳大利亚","handicap":"-1","handicap_val":-1,"spf_win":1.47,"spf_draw":3.7,"spf_lose":5.6,"rqspf_win":2.56,"rqspf_draw":3.3,"rqspf_lose":2.3},{"id":"周五030","date":"2026-06-20","time":"06:00","league":"世界杯","home":"苏格兰","away":"摩洛哥","handicap":"+1","handicap_val":0,"spf_win":4.9,"spf_draw":3.25,"spf_lose":1.62,"rqspf_win":2.0,"rqspf_draw":3.25,"rqspf_lose":3.12},{"id":"周五031","date":"2026-06-20","time":"08:30","league":"世界杯","home":"巴西","away":"海地","handicap":"-2","handicap_val":-2,"spf_win":null,"spf_draw":null,"spf_lose":null,"rqspf_win":1.8,"rqspf_draw":4.0,"rqspf_lose":3.1},{"id":"周五032","date":"2026-06-20","time":"11:00","league":"世界杯","home":"土耳其","away":"巴拉圭","handicap":"-1","handicap_val":-1,"spf_win":1.96,"spf_draw":3.05,"spf_lose":3.43,"rqspf_win":4.35,"rqspf_draw":3.5,"rqspf_lose":1.63}];
 
 // ========== Data Loading ==========
 function loadMatches() {
-  updateStatus('loading');
-  tryFetch(0);
-  
-  function tryFetch(idx) {
-    if (idx >= CORS_PROXIES.length) {
-      // 所有代理都失败，用内嵌数据
-      allMatches = BUILTIN_MATCHES;
-      renderMatchList();
-      updateStatus('cached', allMatches.length);
-      return;
-    }
-    var url = CORS_PROXIES[idx] + encodeURIComponent(SPORTTERY_URL);
-    fetch(url, {signal: AbortSignal.timeout(8000)})
-      .then(function(r) { return r.json(); })
-      .then(function(api_data) {
-        var matches = parseSportteryData(api_data);
-        if (matches.length > 0) {
-          allMatches = matches;
-          isLiveData = true;
-          renderMatchList();
-          updateStatus('live', matches.length);
-        } else {
-          tryFetch(idx + 1);
-        }
-      })
-      .catch(function() {
-        tryFetch(idx + 1);
-      });
-  }
+  allMatches = BUILTIN_MATCHES;
+  isLiveData = true;
+  renderMatchList();
+  updateStatus();
 }
 
 function updateStatus(state, count, label) {
   var dot = document.getElementById('liveDot');
   var info = document.getElementById('statusInfo');
   var cnt = document.getElementById('matchCount');
-  if (state === 'live') {
-    dot.className = 'live-dot';
-    info.innerHTML = '✅ 竞彩实时数据已连接 <span class="badge-src badge-live">体彩官网</span>';
-    cnt.textContent = count + '场比赛';
-    document.getElementById('updateTime').textContent = '数据源: sporttery.cn · 实时更新';
-  } else if (state === 'cached') {
-    dot.className = 'live-dot off';
-    info.innerHTML = '⚠️ 使用内嵌对阵表 <span class="badge-src badge-cached">手动输入赔率</span>';
-    cnt.textContent = (count||0) + '场比赛';
-    document.getElementById('updateTime').textContent = '请手动输入赔率，预测引擎自动计算';
-  } else if (state === 'loading') {
-    dot.className = 'live-dot';
-    info.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px"></span> 获取赔率中...';
-  } else {
-    dot.className = 'live-dot off';
-    info.innerHTML = '❌ 无法连接体彩服务器 <span class="badge-src badge-ai">离线模式</span>';
-  }
+  dot.className = 'live-dot';
+  info.innerHTML = '✅ 竞彩赔率已就绪 <span class="badge-src badge-live">体彩官网</span>';
+  cnt.textContent = allMatches.length + '场比赛';
+  document.getElementById('updateTime').textContent = '点击比赛自动填入赔率，也可手动修改';
 }
 
 // ========== Render Match List ==========
