@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>⚽ 世界杯V12预测系统 · 实时赔率版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;line-height:1.6}
+.wrap{max-width:680px;margin:0 auto;padding:12px 14px}
+
+/* Header */
+.hd{text-align:center;padding:20px 0 16px;border-bottom:1px solid #334155;margin-bottom:14px}
+.hd h1{font-size:1.3em;font-weight:800}
+.hd .badge{display:inline-block;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;padding:2px 10px;border-radius:12px;font-size:.65em;vertical-align:middle;margin-left:6px}
+.hd .sub{color:#94a3b8;font-size:.8em;margin-top:4px}
+.hd .src{font-size:.65em;color:#475569;margin-top:2px}
+
+/* Status bar */
+.status-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#1e293b;border-radius:8px;margin-bottom:12px;font-size:.78em}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1s infinite}
+.live-dot.off{background:#ef4444;animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.status-bar .info{flex:1;color:#94a3b8}
+.status-bar .badge-src{font-size:.7em;padding:2px 8px;border-radius:10px}
+.badge-live{background:rgba(34,197,94,.15);color:#22c55e}
+.badge-cached{background:rgba(234,179,8,.15);color:#eab308}
+.badge-ai{background:rgba(59,130,246,.1);color:#60a5fa}
+
+/* Card */
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px;margin-bottom:10px}
+.card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700;font-size:.95em}
+
+/* Match list */
+.match-list{max-height:420px;overflow-y:auto;border-radius:6px}
+.match-row{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;transition:background .15s;gap:8px;flex-wrap:wrap}
+.match-row:hover{background:rgba(59,130,246,.08)}
+.match-row.sel{background:rgba(34,197,94,.08);border-left:3px solid #22c55e}
+.match-num{font-size:.72em;color:#64748b;min-width:48px;font-weight:700}
+.match-league{font-size:.68em;color:#475569;min-width:40px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.04);text-align:center}
+.match-time{font-size:.78em;color:#93c5fd;font-weight:600;min-width:60px}
+.match-teams{flex:1;font-size:.85em;font-weight:600;min-width:100px}
+.match-teams .vs{color:#64748b;margin:0 4px;font-weight:400}
+.match-status{font-size:.65em;min-width:36px;text-align:right}
+
+/* Form */
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.form-row label{font-size:.78em;color:#94a3b8;min-width:60px}
+.form-row input, .form-row select{flex:1;min-width:70px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:7px 10px;color:#e2e8f0;font-size:.82em;outline:0}
+.form-row input:focus{border-color:#3b82f6}
+.btn{display:inline-block;padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:.82em;font-weight:600;transition:all .15s}
+.btn-primary{background:#3b82f6;color:#fff}
+.btn-primary:hover{background:#2563eb}
+.btn-success{background:#22c55e;color:#fff}
+.btn-success:hover{background:#16a34a}
+.btn-outline{background:transparent;border:1px solid #475569;color:#94a3b8}
+.btn-outline:hover{border-color:#3b82f6;color:#e2e8f0}
+.btn-live{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;animation:pulse 2s infinite}
+.btn-live:hover{background:linear-gradient(135deg,#16a34a,#15803d)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.odds-badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:.72em;font-weight:600;margin-top:6px}
+.odds-badge.live{background:rgba(34,197,94,.12);color:#22c55e}
+.odds-badge.ai{background:rgba(59,130,246,.1);color:#60a5fa}
+
+/* Prediction Result */
+.pred-hero{text-align:center;padding:12px 0}
+.pred-teams{display:flex;align-items:center;justify-content:center;gap:14px}
+.pred-team{text-align:center}
+.pred-team .flag{font-size:32px}
+.pred-team .name{font-size:14px;font-weight:700;display:block;color:#f1f5f9}
+.pred-team .fifa{font-size:10px;color:#64748b}
+.pred-vs{font-size:18px;font-weight:900;color:#475569}
+.risk-box{display:inline-flex;flex-direction:column;align-items:center;padding:10px 20px;border-radius:10px;margin:10px 0}
+.risk-box .emoji{font-size:24px}
+.risk-box .label{font-size:16px;font-weight:900}
+.risk-box .score{font-size:11px;color:#94a3b8}
+
+.decision-box{padding:12px;border-radius:8px;margin:10px 0;border-left:4px solid}
+.decision-box .quad{font-size:18px;font-weight:900}
+.decision-box .rec{font-size:13px;font-weight:600;color:#e2e8f0}
+.decision-box .pos{font-size:11px;color:#94a3b8;display:block;margin-top:3px}
+.decision-box .esv{font-size:10px;color:#64748b;margin-top:2px}
+
+/* Score prediction */
+.prob-bars{margin:8px 0}
+.prob-item{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.prob-item .lbl{font-size:11px;font-weight:600;min-width:32px}
+.prob-item .bar{flex:1;height:10px;background:#334155;border-radius:5px;overflow:hidden}
+.prob-item .bar div{height:100%;border-radius:5px}
+.prob-item .val{font-size:11px;font-weight:700;min-width:48px;text-align:right}
+.top-scores{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.top-scores .si{background:#0f172a;padding:5px 10px;border-radius:5px;text-align:center}
+.top-scores .si .sn{display:block;font-size:13px;font-weight:700;color:#f1f5f9}
+.top-scores .si .sp{font-size:9px;color:#22c55e}
+
+/* ===== NEW LAYER STYLES ===== */
+.layer-item{border-bottom:1px solid #1e293b;padding:3px 0}
+.layer-item:last-child{border-bottom:0}
+.layer-h{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer}
+.layer-h .ln{background:#334155;color:#e2e8f0;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.layer-h .lnm{flex:1;font-size:13px;font-weight:600}
+.layer-h .lr{font-size:11px;font-weight:600}
+.layer-h .arrow{font-size:10px;color:#64748b;transition:transform .2s}
+.layer-d{display:none;padding:12px;background:#0f172a;border-radius:8px;margin-bottom:6px}
+.layer-d.open{display:block}
+
+/* Layer chart area */
+.chart-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bar-chart{flex:1;min-width:200px}
+.bar-item{margin-bottom:7px}
+.bar-item .bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.bar-item .bar-label .bar-name{color:#cbd5e1;font-weight:600}
+.bar-item .bar-label .bar-val{color:#94a3b8;font-size:11px}
+.bar-item .bar-track{height:14px;background:#1e293b;border-radius:7px;overflow:hidden}
+.bar-item .bar-track .bar-fill{height:100%;border-radius:7px;transition:width .5s ease}
+.bar-item .bar-track .bar-fill.green{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.bar-item .bar-track .bar-fill.yellow{background:linear-gradient(90deg,#ca8a04,#eab308)}
+.bar-item .bar-track .bar-fill.red{background:linear-gradient(90deg,#dc2626,#ef4444)}
+.bar-item .bar-track .bar-fill.purple{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+.bar-item .bar-track .bar-fill.blue{background:linear-gradient(90deg,#2563eb,#3b82f6)}
+.bar-item .bar-track .bar-fill.cyan{background:linear-gradient(90deg,#0891b2,#06b6d4)}
+
+/* Pie/donut chart */
+.pie-area{display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.donut-wrap{position:relative;width:80px;height:80px;flex-shrink:0}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-center .dc-big{font-size:1.1em;font-weight:900;color:#f1f5f9}
+.donut-center .dc-sub{font-size:.6em;color:#94a3b8}
+.pie-legend{flex:1;min-width:120px}
+.pie-legend .pl-item{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:4px}
+.pie-legend .pl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.pie-legend .pl-name{color:#94a3b8}
+.pie-legend .pl-val{color:#e2e8f0;font-weight:600;margin-left:auto}
+
+/* Summary card */
+.summary-card{padding:12px 14px;border-radius:8px;margin-top:8px;border-left:4px solid}
+.summary-card .sc-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.summary-card .sc-text{font-size:12px;color:#cbd5e1;line-height:1.5}
+
+/* Signal tags */
+.signal-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.signal-tag{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600}
+.signal-tag.danger{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.25)}
+.signal-tag.warn{background:rgba(249,115,22,.15);color:#f97316;border:1px solid rgba(249,115,22,.25)}
+.signal-tag.ok{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.25)}
+.signal-tag.info{background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.25)}
+
+/* Left-right comparison (V10-V12) */
+.compare-wrap{display:flex;gap:10px;margin-bottom:10px}
+.compare-col{flex:1;min-width:0;padding:12px;border-radius:8px}
+.compare-col.home{border:1px solid rgba(34,197,94,.2);background:rgba(34,197,94,.04)}
+.compare-col.away{border:1px solid rgba(239,68,68,.2);background:rgba(239,68,68,.04)}
+.compare-col .cc-header{font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.compare-col .cc-header .cc-flag{font-size:18px}
+.compare-col .cc-header .cc-name{color:#f1f5f9}
+.compare-divider{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:40px}
+.compare-divider .cd-icon{font-size:16px}
+.compare-divider .cd-gap{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}
+.compare-divider .cd-gap.positive{background:rgba(34,197,94,.15);color:#22c55e}
+.compare-divider .cd-gap.negative{background:rgba(239,68,68,.15);color:#ef4444}
+.compare-divider .cd-gap.neutral{background:rgba(234,179,8,.15);color:#eab308}
+.compare-metric{margin-bottom:7px}
+.compare-metric .cm-name{font-size:10px;color:#94a3b8;margin-bottom:2px}
+.compare-metric .cm-bar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;position:relative}
+.compare-metric .cm-bar .cm-fill{height:100%;border-radius:4px}
+.compare-metric .cm-val{font-size:11px;font-weight:700;color:#e2e8f0;margin-top:1px}
+
+/* Star cards */
+.star-card{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1e293b;border-radius:6px;margin-bottom:5px}
+.star-card .st-rank{font-size:16px}
+.star-card .st-info{flex:1;min-width:0}
+.star-card .st-name{font-size:11px;font-weight:700;color:#f1f5f9}
+.star-card .st-meta{font-size:9px;color:#94a3b8}
+.star-card .st-ability{font-size:13px;font-weight:900;min-width:30px;text-align:center}
+
+/* Gap badge for comparison */
+.gap-row{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;margin:8px 0;background:#1e293b;border-radius:6px}
+.gap-row .gap-label{font-size:11px;color:#94a3b8}
+.gap-row .gap-val{font-size:13px;font-weight:900}
+
+.odds-grid{display:flex;flex-wrap:wrap;gap:6px}
+.odds-grid .oi{flex:1;min-width:30%;background:#0f172a;padding:8px;border-radius:5px;text-align:center}
+.odds-grid .oi .ol{display:block;font-size:9px;color:#64748b}
+.odds-grid .oi .ov{font-size:14px;font-weight:700}
+
+.loading{text-align:center;padding:20px;color:#64748b}
+.spinner{border:2px solid rgba(59,130,246,.2);border-top-color:#3b82f6;border-radius:50%;width:20px;height:20px;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Auto refresh indicator */
+.auto-refresh{font-size:.65em;color:#475569;display:flex;align-items:center;gap:4px}
+
+/* 比分预测新样式 */
+.score-section{background:#0f172a;border-radius:10px;padding:16px;margin:10px 0}
+.score-three{display:flex;gap:10px;margin-bottom:14px}
+.score-card{flex:1;text-align:center;padding:12px 8px;border-radius:8px;position:relative}
+.score-card .sc-label{font-size:.72em;color:#94a3b8;margin-bottom:4px}
+.score-card .sc-pct{font-size:1.4em;font-weight:900;line-height:1.2}
+.score-card .sc-ring{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin:4px 0}
+.score-card .sc-ring-inner{font-size:.7em;font-weight:700}
+.score-card.win{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.15)}
+.score-card.win .sc-pct{color:#22c55e}
+.score-card.win .sc-ring{background:rgba(34,197,94,.12)}
+.score-card.draw{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.15)}
+.score-card.draw .sc-pct{color:#eab308}
+.score-card.draw .sc-ring{background:rgba(234,179,8,.12)}
+.score-card.lose{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15)}
+.score-card.lose .sc-pct{color:#ef4444}
+.score-card.lose .sc-ring{background:rgba(239,68,68,.12)}
+
+/* ===== 赛后校对样式 ===== */
+.calib-btn{font-size:.65em;padding:2px 8px;border-radius:4px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;white-space:nowrap}
+.calib-btn:hover{background:rgba(59,130,246,.1);border-color:#3b82f6;color:#60a5fa}
+.calib-btn.done{background:rgba(34,197,94,.08);border-color:#22c55e;color:#22c55e}
+.calib-btn.done:hover{background:rgba(34,197,94,.15)}
+
+/* 校对面板 */
+.calib-panel{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;margin:8px 0}
+.calib-panel .cp-title{font-size:.85em;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.calib-input-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.calib-input-row input{width:56px;text-align:center;background:#1e293b;border:1px solid #334155;border-radius:6px;padding:8px;color:#f1f5f9;font-size:1.1em;font-weight:700;outline:none}
+.calib-input-row input:focus{border-color:#3b82f6}
+.calib-input-row .ci-vs{color:#64748b;font-weight:700}
+.calib-input-row .ci-team{font-size:.85em;font-weight:600;color:#e2e8f0;min-width:60px}
+.calib-input-row .ci-team.home{text-align:right;color:#22c55e}
+.calib-input-row .ci-team.away{text-align:left;color:#ef4444}
+
+/* 校对结果 */
+.calib-result{padding:12px;border-radius:8px;margin-top:8px}
+.calib-result .cr-grade{font-size:2em;font-weight:900;text-align:center}
+.calib-result .cr-score{text-align:center;font-size:.8em;color:#94a3b8;margin-bottom:8px}
+.calib-result .cr-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-size:.78em;margin-bottom:8px}
+.calib-result .cr-grid .cr-label{color:#64748b;text-align:center;font-size:.7em}
+.calib-result .cr-grid .cr-pred{text-align:right;color:#94a3b8}
+.calib-result .cr-grid .cr-actual{text-align:left;color:#f1f5f9;font-weight:700}
+.calib-result .cr-grid .cr-icon{text-align:center}
+.calib-result .cr-bars{margin-top:6px}
+.calib-result .cr-bar-item{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:.72em}
+.calib-result .cr-bar-item .cr-bar-name{color:#94a3b8;min-width:70px}
+.calib-result .cr-bar-item .cr-bar-track{flex:1;height:6px;background:#1e293b;border-radius:3px;overflow:hidden}
+.calib-result .cr-bar-item .cr-bar-fill{height:100%;border-radius:3px}
+.calib-result .cr-layers{margin-top:8px;font-size:.72em}
+.calib-result .cr-layers .crl-item{display:inline-block;padding:2px 6px;border-radius:3px;margin:2px;font-size:.9em}
+.calib-result .crl-item.pass{background:rgba(34,197,94,.1);color:#22c55e}
+.calib-result .crl-item.warn{background:rgba(234,179,8,.1);color:#eab308}
+.calib-result .crl-item.fail{background:rgba(239,68,68,.1);color:#ef4444}
+
+/* 校对历史卡片 */
+.calib-history-card{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:6px}
+.calib-history-card .ch-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.calib-history-card .ch-grade{font-size:1.3em;font-weight:900;min-width:36px;text-align:center}
+.calib-history-card .ch-match{flex:1;font-size:.78em}
+.calib-history-card .ch-score{font-size:.85em;font-weight:700}
+.calib-history-card .ch-detail{font-size:.7em;color:#94a3b8;margin-top:4px}
+
+.goal-row{display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid #1e293b;border-bottom:1px solid #1e293b;margin-bottom:12px;font-size:.78em}
+.goal-item{text-align:center}
+.goal-item .gi-val{font-size:1.3em;font-weight:700;color:#f1f5f9}
+.goal-item .gi-label{color:#64748b;font-size:.75em}
+
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.score-cell{background:#1e293b;border-radius:5px;padding:6px 4px;text-align:center;cursor:default;transition:background .15s}
+.score-cell:hover{background:#334155}
+.score-cell .sc-score{font-size:.9em;font-weight:700;color:#f1f5f9}
+.score-cell .sc-prob{font-size:.65em;font-weight:600}
+.score-cell.highlight{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3)}
+.score-cell.highlight .sc-prob{color:#22c55e}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hd">
+  <h1>⚽ 世界杯V12预测系统 <span class="badge">实时赔率</span></h1>
+  <div class="sub">对接中国体育彩票竞彩网 · 实时赔率自动填充 · V1-V12十二层AI分析</div>
+  <div class="src" id="updateTime"></div>
+</div>
+
+<!-- 状态栏 -->
+<div class="status-bar">
+  <span class="live-dot" id="liveDot"></span>
+  <span class="info" id="statusInfo">正在获取赔率...</span>
+  <span class="auto-refresh" id="autoRefresh">每2分钟自动刷新</span>
+</div>
+
+<!-- 今日比赛 -->
+<div class="card">
+  <div class="card-h">
+    <span>📅 今日竞彩对阵表</span>
+    <span style="margin-left:auto;font-size:.7em;color:#64748b" id="matchCount"></span>
+    <button class="btn btn-outline" onclick="refreshOdds()" style="font-size:.72em;padding:4px 12px">🔄 刷新</button>
+  </div>
+  <div class="match-list" id="matchArea">
+    <div class="loading"><span class="spinner"></span>加载中...</div>
+  </div>
+</div>
+
+<!-- 预测面板 -->
+<div class="card" id="predictCard">
+  <div class="card-h">🎯 预测面板</div>
+  <div class="form-row">
+    <label>主队</label>
+    <input id="f_home" list="teamList" placeholder="选择比赛自动填充">
+    <datalist id="teamList"></datalist>
+    <span style="color:#64748b;font-size:.8em">VS</span>
+    <input id="f_away" list="teamList" placeholder="选择比赛自动填充">
+  </div>
+  <div class="form-row">
+    <label>主胜</label>
+    <input id="f_ho" type="number" step="0.01" value="1.50" style="max-width:80px">
+    <label>平局</label>
+    <input id="f_d" type="number" step="0.01" value="4.00" style="max-width:80px">
+    <label>客胜</label>
+    <input id="f_ao" type="number" step="0.01" value="7.00" style="max-width:80px">
+  </div>
+  <div id="oddsBadge"></div>
+  <div class="btn-row">
+    <button class="btn btn-success" onclick="runPredict()">🔮 执行V1-V12预测</button>
+    <button class="btn btn-outline" onclick="clearForm()">清空</button>
+  </div>
+</div>
+
+<!-- 预测结果 -->
+<div id="results"></div>
+</div>
+
+<script src="engine_v12.js"></script>
+<script>
+// ========== Config ==========
+var API_BASE = 'https://webapi.sporttery.cn';  // 直接连体彩API
+var CORS_PROXY = 'https://api.allorigins.win/raw?url=';  // CORS代理
+var allMatches = [];
+var selectedIdx = -1;
+var refreshTimer = null;
+var isLiveData = false;
+
+// ========== Init ==========
+window.addEventListener('DOMContentLoaded', function() {
+  initTeamDatalist();
+  bindOddsInputs();
+  loadMatches();
+  loadCalibrations();
+  startAutoRefresh();
+});
+
+function bindOddsInputs() {
+  ['f_ho','f_d','f_ao'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', function() {
+        isLiveData = false;
+        updateOddsBadge();
+      });
+    }
+  });
+}
+
+function updateOddsBadge() {
+  var b = document.getElementById('oddsBadge');
+  if (isLiveData) {
+    b.innerHTML = '<span class="odds-badge live">✔ 竞彩实时赔率</span>';
+  } else {
+    b.innerHTML = '<span class="odds-badge ai">AI推算赔率</span>';
+  }
+}
+
+// ========== Data Loading ==========
+function loadMatches() {
+  updateStatus('loading');
+  fetch(CORS_PROXY + encodeURIComponent('https://webapi.sporttery.cn/gateway/uniform/football/getMatchCalculatorV1.qry?channel=c&poolCode=hhad,had'))
+    .then(function(r) { return r.json(); })
+    .then(function(api_data) {
+      var matches = [];
+      var matchList = (api_data.value && api_data.value.matchInfoList) || [];
+      matchList.forEach(function(day) {
+        (day.subMatchList || []).forEach(function(m) {
+          var had = m.had || {};
+          var hhad = m.hhad || {};
+          var hasSPF = had.h && had.h !== '--' && had.h !== '';
+          var hasHHAD = hhad.h && hhad.h !== '--' && hhad.h !== '';
+          if (!hasSPF && !hasHHAD) return;
+          var gl = hhad.goalLine || '0';
+          var hcVal = parseFloat(gl) || 0;
+          matches.push({
+            id: m.matchNumStr || '',
+            num: m.matchNum || '',
+            date: m.matchDate || '',
+            time: (m.matchTime || '').slice(0,5),
+            league: m.leagueAbbName || '',
+            league_full: m.leagueAllName || '',
+            home: m.homeTeamAbbName || '',
+            home_full: m.homeTeamAllName || '',
+            away: m.awayTeamAbbName || '',
+            away_full: m.awayTeamAllName || '',
+            status: m.matchStatus || '',
+            handicap: gl,
+            handicap_val: hcVal,
+            spf_win: hasSPF ? parseFloat(had.h) : null,
+            spf_draw: hasSPF ? parseFloat(had.d) : null,
+            spf_lose: hasSPF ? parseFloat(had.a) : null,
+            rqspf_win: hasHHAD ? parseFloat(hhad.h) : null,
+            rqspf_draw: hasHHAD ? parseFloat(hhad.d) : null,
+            rqspf_lose: hasHHAD ? parseFloat(hhad.a) : null,
+          });
+        });
+      });
+      if (matches.length > 0) {
+        allMatches = matches;
+        renderMatchList();
+        updateStatus('live', matches.length);
+      }
+    })
+    .catch(function() {
+      updateStatus('error');
+    });
+}
+
+function refreshOdds(silent) {
+  if (!silent) updateStatus('loading');
+  loadMatches();
+}
+
+function updateStatus(state, count, label) {
+  var dot = document.getElementById('liveDot');
+  var info = document.getElementById('statusInfo');
+  var cnt = document.getElementById('matchCount');
+  
+  if (state === 'live') {
+    dot.className = 'live-dot';
+    info.innerHTML = '✅ 竞彩实时数据已连接 <span class="badge-src badge-live">体彩官网</span>';
+    cnt.textContent = count + '场比赛';
+    document.getElementById('updateTime').textContent = '数据源: sporttery.cn · 实时更新';
+  } else if (state === 'cached') {
+    dot.className = 'live-dot off';
+    info.innerHTML = '⚠️ 使用缓存数据' + (label||'') + ' <span class="badge-src badge-cached">缓存</span>';
+    cnt.textContent = (count||0) + '场比赛';
+  } else if (state === 'loading') {
+    dot.className = 'live-dot';
+    info.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px"></span> 获取赔率中...';
+  } else {
+    dot.className = 'live-dot off';
+    info.innerHTML = '❌ 无法连接体彩服务器 <span class="badge-src badge-ai">离线模式</span>';
+  }
+}
+
+function startAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(function() {
+    console.log('[V12] 自动刷新赔率...');
+    refreshOdds(true);
+  }, 2 * 60 * 1000);
+}
+
+// ========== Render Match List ==========
+// ========== Calibration state ==========
+var calibrationsMap = {};  // match_id -> calibration record
+var calibOpenMatchId = null;  // which match's calib panel is open
+
+function loadCalibrations() {
+  fetch(API_BASE + '/api/calibrations')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.data) {
+        calibrationsMap = {};
+        d.data.forEach(function(r) { calibrationsMap[r.match_id] = r; });
+      }
+      renderMatchList();
+    })
+    .catch(function(){});
+}
+
+// ========== Render Match List ==========
+function renderMatchList() {
+  var area = document.getElementById('matchArea');
+  if (!allMatches.length) {
+    area.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b">暂无比赛数据，请点击刷新</div>';
+    return;
+  }
+  
+  var html = '';
+  for (var i = 0; i < allMatches.length; i++) {
+    var m = allMatches[i];
+    var sel = selectedIdx === i ? ' sel' : '';
+    var hasSPF = m.spf_win !== null && m.spf_win !== undefined;
+    var statusIcon = hasSPF ? '<span style="color:#22c55e">已开售</span>' : 
+      (m.rqspf_win ? '<span style="color:#eab308">仅让球</span>' : '<span style="color:#ef4444">待开</span>');
+    
+    // Check if calibrated
+    var calib = calibrationsMap[m.id];
+    var calibBtn = '';
+    if (calib) {
+      calibBtn = '<button class="calib-btn done" onclick="event.stopPropagation();openCalibPanel(\'' + escAttr(m.id) + '\',\'' + escAttr(m.home) + '\',\'' + escAttr(m.away) + '\')" title="已校对: ' + calib.actual.score_str + ' (' + calib.grade + '级)">✓校对</button>';
+    } else {
+      calibBtn = '<button class="calib-btn" onclick="event.stopPropagation();openCalibPanel(\'' + escAttr(m.id) + '\',\'' + escAttr(m.home) + '\',\'' + escAttr(m.away) + '\')" title="赛后校对">✎校对</button>';
+    }
+    
+    html += '<div class="match-row' + sel + '" onclick="selectMatch(' + i + ')">';
+    html += '<div class="match-num">' + esc(m.id) + '</div>';
+    html += '<div class="match-league">' + esc(m.league) + '</div>';
+    html += '<div class="match-time">' + esc(m.date.slice(5)) + ' ' + esc(m.time) + '</div>';
+    html += '<div class="match-teams">' + esc(m.home) + ' <span class="vs">VS</span> ' + esc(m.away) + '</div>';
+    html += '<div class="match-status">' + statusIcon + '</div>';
+    html += calibBtn;
+    html += '</div>';
+
+    // 校对面板（如果当前打开）
+    if (calibOpenMatchId === m.id) {
+      html += buildCalibPanel(m.id, m.home, m.away);
+    }
+  }
+  area.innerHTML = html;
+}
+
+function escAttr(s) {
+  return (s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+function esc(s) {
+  var d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+// ========== Select Match ==========
+function selectMatch(idx) {
+  var m = allMatches[idx];
+  if (!m) return;
+  
+  selectedIdx = idx;
+  renderMatchList();
+  
+  // Fill form
+  document.getElementById('f_home').value = m.home;
+  document.getElementById('f_away').value = m.away;
+  
+  var useRqspf = false;
+  if (m.spf_win !== null && m.spf_win !== undefined) {
+    document.getElementById('f_ho').value = m.spf_win;
+    document.getElementById('f_d').value = m.spf_draw;
+    document.getElementById('f_ao').value = m.spf_lose;
+  } else if (m.rqspf_win !== null && m.rqspf_win !== undefined) {
+    document.getElementById('f_ho').value = m.rqspf_win;
+    document.getElementById('f_d').value = m.rqspf_draw;
+    document.getElementById('f_ao').value = m.rqspf_lose;
+    useRqspf = true;
+  }
+  
+  isLiveData = !useRqspf;
+  updateOddsBadge();
+  selectedHandicap = m.handicap_val !== undefined ? m.handicap_val : null;
+  
+  if (useRqspf) {
+    var b = document.getElementById('oddsBadge');
+    b.innerHTML += '<br><span style="font-size:.7em;color:#eab308">⚠ 该场未开售胜平负，使用让球赔率(让' + (m.handicap||'--') + ')</span>';
+  }
+  
+  // Auto predict
+  runPredict();
+}
+
+// Track handicap from selected match
+var selectedHandicap = null;
+
+// ========== Run Prediction ==========
+function runPredict() {
+  var home = document.getElementById('f_home').value.trim();
+  var away = document.getElementById('f_away').value.trim();
+  var ho = parseFloat(document.getElementById('f_ho').value) || 1.50;
+  var d = parseFloat(document.getElementById('f_d').value) || 4.00;
+  var ao = parseFloat(document.getElementById('f_ao').value) || 7.00;
+  
+  if (!home || !away) {
+    document.getElementById('results').innerHTML = '<div class="card" style="text-align:center;color:#64748b">请选择一场比赛或手动输入球队名称</div>';
+    return;
+  }
+  
+  document.getElementById('results').innerHTML = '<div class="card"><div class="loading"><span class="spinner"></span>V1-V12全维度分析中...</div></div>';
+  
+  // 使用JS引擎直接计算（无后端依赖）
+  setTimeout(function() {
+    try {
+      var hc = selectedHandicap;
+      var result = runFullPredictionJS(home, away, ho, d, ao, hc);
+      renderPrediction(result);
+    } catch(e) {
+      document.getElementById('results').innerHTML = '<div class="card" style="text-align:center;color:#ef4444">预测出错: ' + e.message + '</div>';
+    }
+  }, 100);
+}
+
+var flagMap = {"葡萄牙":"🇵🇹","刚果金":"🇨🇩","刚果(金)":"🇨🇩","英格兰":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","克罗地亚":"🇭🇷","加纳":"🇬🇭","巴拿马":"🇵🇦","乌兹别克":"🇺🇿","哥伦比亚":"🇨🇴","捷克":"🇨🇿","南非":"🇿🇦","瑞士":"🇨🇭","波黑":"🇧🇦","加拿大":"🇨🇦","卡塔尔":"🇶🇦","墨西哥":"🇲🇽","韩国":"🇰🇷","美国":"🇺🇸","澳大利亚":"🇦🇺","苏格兰":"🏴󠁧󠁢󠁳󠁣󠁴󠁿","摩洛哥":"🇲🇦","巴西":"🇧🇷","土耳其":"🇹🇷","巴拉圭":"🇵🇾","阿根廷":"🇦🇷","阿尔及利亚":"🇩🇿","法国":"🇫🇷","塞内加尔":"🇸🇳","西班牙":"🇪🇸","德国":"🇩🇪","意大利":"🇮🇹","荷兰":"🇳🇱","比利时":"🇧🇪","日本":"🇯🇵","伊朗":"🇮🇷","乌拉圭":"🇺🇾","丹麦":"🇩🇰","奥地利":"🇦🇹","波兰":"🇵🇱","挪威":"🇳🇴","中国":"🇨🇳","新西兰":"🇳🇿","沙特":"🇸🇦","埃及":"🇪🇬","尼日利亚":"🇳🇬","喀麦隆":"🇨🇲","突尼斯":"🇹🇳","俄罗斯":"🇷🇺","瑞典":"🇸🇪","匈牙利":"🇭🇺","塞尔维亚":"🇷🇸","斯洛伐克":"🇸🇰","希腊":"🇬🇷","罗马尼亚":"🇷🇴","秘鲁":"🇵🇪","智利":"🇨🇱","委内瑞拉":"🇻🇪","玻利维亚":"🇧🇴","厄瓜多尔":"🇪🇨","哥斯达黎加":"🇨🇷","牙买加":"🇯🇲","洪都拉斯":"🇭🇳","威尔士":"🏴󠁧󠁢󠁷󠁬󠁳󠁿","乌克兰":"🇺🇦","格鲁吉亚":"🇬🇪","斯洛文尼亚":"🇸🇮","爱尔兰":"🇮🇪","马里":"🇲🇱","布基纳法索":"🇧🇫","阿联酋":"🇦🇪","泰国":"🇹🇭","越南":"🇻🇳","佛得角":"🇨🇻","海地":"🇭🇹","科特迪瓦":"🇨🇮","约旦":"🇯🇴","伊拉克":"🇮🇶","芬兰":"🇫🇮"};
+
+function renderPrediction(data) {
+  // 新版完整引擎数据结构
+  var m = data.match;
+  var ov = data.overall;
+  var sp = data.score_pred;
+  var v1 = data.v1, v2 = data.v2, v3 = data.v3, v4 = data.v4;
+  var v5 = data.v5, v6 = data.v6, v7 = data.v7, v8 = data.v8, v9 = data.v9;
+
+  // 比分预测
+  // topHtml removed - using buildScoreGrid instead
+
+  // 风险分布饼图 + 条
+  var rd = ov.risk_distribution;
+  var totalLayers = rd.low + rd.medium + rd.high + rd.extreme;
+  var rdBar = '';
+  if (rd.low > 0) rdBar += '<span style="display:inline-block;width:' + (rd.low/totalLayers*100).toFixed(0) + '%;background:#22c55e;height:6px;border-radius:3px 0 0 3px"></span>';
+  if (rd.medium > 0) rdBar += '<span style="display:inline-block;width:' + (rd.medium/totalLayers*100).toFixed(0) + '%;background:#eab308;height:6px"></span>';
+  if (rd.high > 0) rdBar += '<span style="display:inline-block;width:' + (rd.high/totalLayers*100).toFixed(0) + '%;background:#ef4444;height:6px"></span>';
+  if (rd.extreme > 0) rdBar += '<span style="display:inline-block;width:' + (rd.extreme/totalLayers*100).toFixed(0) + '%;background:#a855f7;height:6px;border-radius:0 3px 3px 0"></span>';
+
+  // Risk distribution donut chart
+  var riskPieHtml = buildRiskDonut(rd, totalLayers);
+
+  // 构建 V1-V12 详细层
+  var layersHtml = buildLayerV1(v1) + buildLayerV2(v2) + buildLayerV3(v3) + buildLayerV4(v4) +
+                   buildLayerV5(v5) + buildLayerV6(v6) + buildLayerV7(v7) + buildLayerV8(v8) +
+                   buildLayerV9(v9) + buildLayerV10(data.v10) + buildLayerV11(data.v11) + buildLayerV12(data.v12);
+
+  // 赔率来源
+  var oddsSource = m.odds.home !== 1.50 ? '竞彩实时' : 'AI推算';
+
+  var html =
+    '<div class="card" id="predResult">' +
+    // 对阵
+    '<div class="pred-hero">' +
+    '<div class="pred-teams">' +
+    '<div class="pred-team"><span class="flag">' + (flagMap[m.home]||'🏳') + '</span><span class="name">' + m.home + '</span><span class="fifa">FIFA #' + m.home_fifa + '</span></div>' +
+    '<span class="pred-vs">VS</span>' +
+    '<div class="pred-team"><span class="flag">' + (flagMap[m.away]||'🏳') + '</span><span class="name">' + m.away + '</span><span class="fifa">FIFA #' + m.away_fifa + '</span></div>' +
+    '</div>' +
+    // 综合风险
+    '<div class="risk-box" style="background:' + ov.color + '15;border:2px solid ' + ov.color + '40">' +
+    '<span class="emoji">' + ov.emoji + '</span><span class="label" style="color:' + ov.color + '">' + ov.risk + '</span>' +
+    '<span class="score">综合评分: ' + ov.score + '/100</span></div>' +
+    // 风险分布
+    '<div style="margin:8px 0;font-size:.75em;color:#94a3b8">V1-V12风险分布: 🟢低风险×' + rd.low + ' 🟡中风险×' + rd.medium + ' 🔴高风险×' + rd.high + ' ⚫极端×' + rd.extreme + '</div>' +
+    riskPieHtml +
+    '<div style="display:flex;width:100%;margin-bottom:10px">' + rdBar + '</div>' +
+    '</div>' +
+
+    // V9 决策
+    '<div class="decision-box" style="border-left-color:' + v9.quad_color + ';background:' + v9.quad_color + '10">' +
+    '<span class="quad" style="color:' + v9.quad_color + '">' + v9.quad_label + '</span>' +
+    '<span class="rec">' + v9.quad_rec + '</span>' +
+    '<span class="pos">' + v9.quad_pos + '</span><span class="esv">ESV: ' + v9.esv + '</span>' +
+    '<div style="font-size:.7em;color:#94a3b8;margin-top:4px">' + v9.quad_detail + '</div></div>' +
+
+    // 赔率
+    '<div style="font-weight:700;margin:12px 0 6px">💰 赔率信息 (' + oddsSource + ')</div>' +
+    '<div class="odds-grid">' +
+    '<div class="oi"><span class="ol">让球盘</span><span class="ov">' + m.handicap + '</span></div>' +
+    '<div class="oi"><span class="ol">主胜</span><span class="ov" style="color:#22c55e">' + m.odds.home + '</span></div>' +
+    '<div class="oi"><span class="ol">平局</span><span class="ov" style="color:#eab308">' + m.odds.draw + '</span></div>' +
+    '<div class="oi"><span class="ol">客胜</span><span class="ov" style="color:#ef4444">' + m.odds.away + '</span></div>' +
+    '<div class="oi"><span class="ol">返还率</span><span class="ov">' + (m.overround*100).toFixed(1) + '%</span></div></div>' +
+
+    // 比分预测 - 图一格式
+    '<div class="score-section">' +
+    '<div style="font-weight:700;margin-bottom:10px;font-size:.85em">📊 泊松比分预测</div>' +
+    // 三卡片
+    '<div class="score-three">' +
+    '<div class="score-card win">' +
+      '<div class="sc-label">主胜</div>' +
+      '<div class="sc-pct">' + (sp.winP*100).toFixed(1) + '%</div>' +
+      '<div class="sc-ring"><span class="sc-ring-inner">胜</span></div>' +
+    '</div>' +
+    '<div class="score-card draw">' +
+      '<div class="sc-label">平局</div>' +
+      '<div class="sc-pct">' + (sp.drawP*100).toFixed(1) + '%</div>' +
+      '<div class="sc-ring"><span class="sc-ring-inner">平</span></div>' +
+    '</div>' +
+    '<div class="score-card lose">' +
+      '<div class="sc-label">客胜</div>' +
+      '<div class="sc-pct">' + (sp.loseP*100).toFixed(1) + '%</div>' +
+      '<div class="sc-ring"><span class="sc-ring-inner">负</span></div>' +
+    '</div>' +
+    '</div>' +
+    // 进球预期 + 大小球
+    '<div class="goal-row">' +
+      '<div class="goal-item"><div class="gi-val">' + sp.homeExp + '</div><div class="gi-label">主预期进球</div></div>' +
+      '<div class="goal-item"><div class="gi-val">' + sp.awayExp + '</div><div class="gi-label">客预期进球</div></div>' +
+      '<div class="goal-item"><div class="gi-val">' + (sp.homeExp+sp.awayExp).toFixed(1) + '</div><div class="gi-label">总进球预期</div></div>' +
+    '</div>' +
+    // 比分网格
+    '<div class="score-grid">' +
+    buildScoreGrid(sp.top) +
+    '</div>' +
+    '</div>' +
+
+    // V1-V9 分层
+    '<div style="font-weight:700;margin:14px 0 6px">🔬 V1-V12 全维度分层分析</div>' +
+    layersHtml +
+    '</div>';
+
+  document.getElementById('results').innerHTML = html;
+  document.getElementById('predResult').scrollIntoView({behavior:'smooth'});
+}
+
+// ========== Helper: color by value ==========
+function barColor(val, maxVal) {
+  var ratio = val / (maxVal || 100);
+  if (ratio > 0.7) return 'red';
+  if (ratio > 0.4) return 'yellow';
+  return 'green';
+}
+function riskBarColor(val) {
+  if (val >= 70) return 'red';
+  if (val >= 40) return 'yellow';
+  return 'green';
+}
+
+// ========== V1 比赛结构层 ==========
+function buildLayerV1(v) {
+  var bars = [
+    {name:'RI 风险指数', val:v.ri, max:100, color:riskBarColor(v.ri)},
+    {name:'FS 足球结构', val:v.fs, max:40, color:barColor(v.fs,40)},
+    {name:'S1 实力差', val:v.scores.S1_实力差, max:10, color:'blue'},
+    {name:'S2 战意', val:v.scores.S2_战意, max:10, color:'cyan'},
+    {name:'S3 防守', val:v.scores.S3_防守, max:10, color:'green'},
+    {name:'S4 进攻', val:v.scores.S4_进攻, max:10, color:'yellow'},
+    {name:'S5 波动', val:v.scores.S5_波动, max:10, color:'purple'}
+  ];
+  var chartHtml = buildBarChart(bars);
+
+  // Extreme signals
+  var signalsHtml = '';
+  if (v.extreme_signals && v.extreme_signals.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.extreme_signals.map(function(s){return '<span class="signal-tag danger">⚠ '+s+'</span>';}).join('') +
+      '</div>';
+  } else {
+    signalsHtml = '<div class="signal-tags"><span class="signal-tag ok">✅ 无极端风险信号</span></div>';
+  }
+
+  // Summary
+  var summaryBg = v.ri >= 70 ? 'rgba(239,68,68,.08)' : (v.ri >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.ri >= 70 ? '#ef4444' : (v.ri >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V1 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v1', 'V1 比赛结构层', v, chartHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V2 盘口市场层 ==========
+function buildLayerV2(v) {
+  var bars = [
+    {name:'RI-V2 风险指数', val:v.ri_v2, max:100, color:riskBarColor(v.ri_v2)},
+    {name:'FS 基础结构', val:v.fs, max:40, color:barColor(v.fs,40)},
+    {name:'MS 盘口结构', val:v.ms, max:40, color:barColor(v.ms,40)},
+    {name:'RV 风险偏移', val:Math.abs(v.rv)+30, max:100, color:v.rv>0?'red':'green'}
+  ];
+  var chartHtml = buildBarChart(bars);
+
+  // Dislocation signals
+  var signalsHtml = '';
+  if (v.dislocation_signals && v.dislocation_signals.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.dislocation_signals.map(function(s){return '<span class="signal-tag warn">🔍 '+s+'</span>';}).join('') +
+      '</div>';
+  } else {
+    signalsHtml = '<div class="signal-tags"><span class="signal-tag ok">✅ 无错位风险信号</span></div>';
+  }
+
+  var summaryBg = v.ri_v2 >= 70 ? 'rgba(239,68,68,.08)' : (v.ri_v2 >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.ri_v2 >= 70 ? '#ef4444' : (v.ri_v2 >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V2 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v2', 'V2 盘口市场层', v, chartHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V3 资金流动层 ==========
+function buildLayerV3(v) {
+  var bars = [
+    {name:'CI 爆冷指数', val:v.ci, max:100, color:riskBarColor(v.ci)},
+    {name:'资金风险分', val:v.cap_risk, max:100, color:riskBarColor(v.cap_risk)},
+    {name:'触发器分数', val:v.trigger_score, max:100, color:riskBarColor(v.trigger_score)}
+  ];
+  var chartHtml = buildBarChart(bars);
+  chartHtml += '<div style="font-size:11px;color:#94a3b8;margin-bottom:8px">💰 资金类型: <b style="color:#e2e8f0">'+v.cap_label+'</b></div>';
+
+  // Triggers
+  var signalsHtml = '';
+  if (v.triggers && v.triggers.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.triggers.map(function(t){return '<span class="signal-tag danger">🎯 '+t.id+': '+t.desc+' ('+t.score+'分)</span>';}).join('') +
+      '</div>';
+    signalsHtml += '<div style="font-size:10px;color:#94a3b8;margin-top:4px">' +
+      v.triggers.map(function(t){return '• <b>'+t.id+'</b>: '+t.detail;}).join('<br>') + '</div>';
+  } else {
+    signalsHtml = '<div class="signal-tags"><span class="signal-tag ok">✅ 未触发任何爆冷信号</span></div>';
+  }
+
+  var summaryBg = v.ci >= 70 ? 'rgba(239,68,68,.08)' : (v.ci >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.ci >= 70 ? '#ef4444' : (v.ci >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V3 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v3', 'V3 资金流动层', v, chartHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V4 临场事件层 ==========
+function buildLayerV4(v) {
+  var bars = [
+    {name:'FEI 终极波动', val:v.fei, max:100, color:riskBarColor(v.fei)},
+    {name:'Base 基准分', val:v.base_score, max:50, color:'blue'},
+    {name:'MarketShift', val:Math.abs(v.mkt_shift)+30, max:100, color:'yellow'},
+    {name:'LMPI 资金压力', val:v.lmpi, max:100, color:'purple'},
+    {name:'LCI 临场混乱', val:v.lci, max:100, color:'red'}
+  ];
+  var chartHtml = buildBarChart(bars);
+
+  var feiDesc = v.fei<=25?'走势贴合预期，临场无变量' :
+    (v.fei<=45?'易出1球胜负/平局/小冷' :
+    (v.fei<=70?'盘口可能失效，冷门确定性上升' : '红牌/点球/连环事件风险，结果随机性极高'));
+  chartHtml += '<div style="font-size:11px;color:#e2e8f0;margin-bottom:8px;padding:6px 8px;background:#1e293b;border-radius:4px">⚡ FEI解读: <b>'+feiDesc+'</b></div>';
+
+  var summaryBg = v.fei >= 70 ? 'rgba(239,68,68,.08)' : (v.fei >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.fei >= 70 ? '#ef4444' : (v.fei >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V4 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v4', 'V4 临场事件层', v, chartHtml + summaryHtml);
+}
+
+// ========== V5 庄家操控层 ==========
+function buildLayerV5(v) {
+  var bars = [
+    {name:'MI 操控指数', val:v.mi, max:100, color:riskBarColor(v.mi)},
+    {name:'诱导强度', val:v.components.trap_诱导, max:100, color:'red'},
+    {name:'操盘节奏', val:v.components.timing_节奏, max:100, color:'yellow'},
+    {name:'盘口分歧', val:v.components.divergence_分歧, max:100, color:'purple'},
+    {name:'散户错误', val:v.components.crowd_散户错误, max:100, color:'cyan'}
+  ];
+  var chartHtml = buildBarChart(bars);
+
+  var colorMap = {'自然盘':'#22c55e','轻操控':'#eab308','强操控':'#ef4444','深度剧本盘':'#a855f7'};
+  chartHtml += '<div style="font-size:12px;font-weight:700;margin-bottom:8px;padding:8px 10px;background:#1e293b;border-radius:6px;color:'+(colorMap[v.trap_label]||'#94a3b8')+'">🏷 操控定性: ' + v.trap_label + '</div>';
+
+  var summaryBg = v.mi >= 70 ? 'rgba(239,68,68,.08)' : (v.mi >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.mi >= 70 ? '#ef4444' : (v.mi >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V5 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v5', 'V5 庄家操控层', v, chartHtml + summaryHtml);
+}
+
+// ========== V6 全球联动层 ==========
+function buildLayerV6(v) {
+  var bars = [
+    {name:'GDI 全球失衡', val:v.gdi, max:100, color:riskBarColor(v.gdi)},
+    {name:'GPV 市场分歧', val:v.components.gpv_市场分歧, max:100, color:'blue'},
+    {name:'GCM 资金失衡', val:v.components.gcm_资金失衡, max:100, color:'yellow'},
+    {name:'Flow 临场冲击', val:v.components.flow_临场冲击, max:100, color:'purple'}
+  ];
+  var chartHtml = buildBarChart(bars);
+
+  var summaryBg = v.gdi >= 70 ? 'rgba(239,68,68,.08)' : (v.gdi >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.gdi >= 70 ? '#ef4444' : (v.gdi >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V6 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v6', 'V6 全球联动层', v, chartHtml + summaryHtml);
+}
+
+// ========== V7 群体心理层 ==========
+function buildLayerV7(v) {
+  var bars = [
+    {name:'群体错误值', val:v.error_score, max:100, color:riskBarColor(v.error_score)},
+    {name:'认知同质性', val:v.components.homo_认知同质性, max:100, color:'blue'},
+    {name:'过度自信', val:v.components.overconf_过度自信, max:100, color:'yellow'},
+    {name:'信息压缩度', val:v.components.info_comp_信息压缩, max:100, color:'purple'}
+  ];
+  var chartHtml = buildBarChart(bars);
+
+  // Paradoxes
+  var signalsHtml = '';
+  if (v.paradoxes && v.paradoxes.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.paradoxes.map(function(s){return '<span class="signal-tag warn">⚠ '+s+'</span>';}).join('') +
+      '</div>';
+  } else {
+    signalsHtml = '<div class="signal-tags"><span class="signal-tag ok">✅ 未触发群体悖论</span></div>';
+  }
+
+  var summaryBg = v.error_score >= 70 ? 'rgba(239,68,68,.08)' : (v.error_score >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.error_score >= 70 ? '#ef4444' : (v.error_score >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V7 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v7', 'V7 群体心理层', v, chartHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V8 概率幻觉层 ==========
+function buildLayerV8(v) {
+  // Pie chart: perceived vs real
+  var pieHtml = buildDualPie(v.perceived_prob*100, v.real_dist_prob*100);
+
+  var bars = [
+    {name:'RPG 认知偏差', val:v.rpg, max:100, color:riskBarColor(v.rpg)}
+  ];
+  var chartHtml = pieHtml + buildBarChart(bars);
+
+  // Illusions
+  var signalsHtml = '';
+  if (v.illusions && v.illusions.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.illusions.map(function(s){return '<span class="signal-tag warn">🔮 '+s+'</span>';}).join('') +
+      '</div>';
+  } else {
+    signalsHtml = '<div class="signal-tags"><span class="signal-tag ok">✅ 市场定价合理，无明显概率幻觉</span></div>';
+  }
+
+  var summaryBg = v.rpg >= 70 ? 'rgba(239,68,68,.08)' : (v.rpg >= 40 ? 'rgba(234,179,8,.08)' : 'rgba(34,197,94,.08)');
+  var summaryBorder = v.rpg >= 70 ? '#ef4444' : (v.rpg >= 40 ? '#eab308' : '#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V8 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v8', 'V8 概率幻觉层', v, chartHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V9 决策生存层 ==========
+function buildLayerV9(v) {
+  var bars = [
+    {name:'ESV 生存收益', val:Math.min(v.esv+50, 100), max:100, color:barColor(v.esv+50,100)},
+    {name:'隐含主胜概率', val:v.p_win_implied*100, max:100, color:'blue'}
+  ];
+  var chartHtml = buildBarChart(bars);
+
+  // Quadrant display
+  chartHtml += '<div style="font-size:12px;font-weight:700;margin-bottom:8px;padding:10px 12px;background:'+v.quad_color+'15;border:2px solid '+v.quad_color+'40;border-radius:8px;text-align:center">' +
+    '<div style="font-size:20px;color:'+v.quad_color+'">' + v.quad_label + '</div>' +
+    '<div style="font-size:12px;color:#e2e8f0;margin-top:4px">' + v.quad_rec + '</div>' +
+    '<div style="font-size:10px;color:#94a3b8;margin-top:2px">仓位建议: ' + v.quad_pos + ' | ESV: ' + v.esv + '</div>' +
+    '</div>';
+
+  var summaryBorder = v.quad_color || '#3b82f6';
+  var summaryHtml = '<div class="summary-card" style="background:'+v.quad_color+'10;border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V9 分析总结</div>' +
+    '<div class="sc-text">' + v.insight + '</div></div>';
+
+  return buildLayerHTML('v9', 'V9 决策生存层', v, chartHtml + summaryHtml);
+}
+
+// ========== V10 球员阵容层 (左右对比) ==========
+function buildLayerV10(v) {
+  if (!v || v.ps_home === undefined) return '';
+
+  var homeComps = v.components && v.components.home ? v.components.home : {};
+  var awayComps = v.components && v.components.away ? v.components.away : {};
+
+  // Metrics for comparison
+  var metrics = [
+    {name:'阵容深度', h:parseFloat(homeComps['阵容深度'])||5, a:parseFloat(awayComps['阵容深度'])||5, max:10},
+    {name:'伤病影响', h:parseFloat(homeComps['伤病影响'])||5, a:parseFloat(awayComps['伤病影响'])||5, max:10, invert:true},
+    {name:'年龄结构', h:parseFloat(homeComps['年龄结构'])||5, a:parseFloat(awayComps['年龄结构'])||5, max:10},
+    {name:'俱乐部水平', h:parseFloat(homeComps['俱乐部水平'])||5, a:parseFloat(awayComps['俱乐部水平'])||5, max:10}
+  ];
+
+  var compHtml = buildCompareLayout(v.ps_home, v.ps_away, 'PS 球员稳定性', metrics, v.home_notes, v.away_notes);
+
+  // Squad gaps
+  var signalsHtml = '';
+  if (v.squad_gaps && v.squad_gaps.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.squad_gaps.map(function(s){return '<span class="signal-tag warn">⚠ '+s+'</span>';}).join('') +
+      '</div>';
+  }
+
+  var diff = v.ps_diff || 0;
+  var summaryBg = diff > 3 ? 'rgba(34,197,94,.08)' : (diff < -3 ? 'rgba(239,68,68,.08)' : 'rgba(234,179,8,.08)');
+  var summaryBorder = diff > 3 ? '#22c55e' : (diff < -3 ? '#ef4444' : '#eab308');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V10 分析总结</div>' +
+    '<div class="sc-text">' + (v.insight || '球员阵容对比分析完成') + '</div></div>';
+
+  return buildLayerHTML('v10', 'V10 球员阵容层', v, compHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V11 球星关键层 (左右对比) ==========
+function buildLayerV11(v) {
+  if (!v || v.si_home === undefined) return '';
+
+  var homeComps = v.components && v.components.home ? v.components.home : {};
+  var awayComps = v.components && v.components.away ? v.components.away : {};
+
+  var metrics = [
+    {name:'顶级能力', h:parseFloat(homeComps['顶级能力'])||5, a:parseFloat(awayComps['顶级能力'])||5, max:10},
+    {name:'近期状态', h:parseFloat(homeComps['近期状态'])||5, a:parseFloat(awayComps['近期状态'])||5, max:10},
+    {name:'决定性', h:parseFloat(homeComps['决定性'])||5, a:parseFloat(awayComps['决定性'])||5, max:10},
+    {name:'球星数量', h:parseFloat(homeComps['球星数量'])||5, a:parseFloat(awayComps['球星数量'])||5, max:10},
+    {name:'依赖度', h:parseFloat(homeComps['依赖度'])||5, a:parseFloat(awayComps['依赖度'])||5, max:10, invert:true}
+  ];
+
+  var compHtml = buildCompareLayout(v.si_home, v.si_away, 'SI 球星影响力', metrics);
+
+  // Star cards
+  var starCardsHtml = '';
+  if (v.home_stars && v.home_stars.length > 0) {
+    starCardsHtml += '<div style="font-size:11px;font-weight:700;color:#22c55e;margin:6px 0 4px">🏠 主队核心球星</div>';
+    v.home_stars.forEach(function(s){
+      starCardsHtml += '<div class="star-card">' +
+        '<span class="st-rank">⭐</span>' +
+        '<div class="st-info"><div class="st-name">'+s.name+'</div><div class="st-meta">状态'+s.form+' | 决定性'+s.clutch+' | '+s.note+'</div></div>' +
+        '<span class="st-ability" style="color:#22c55e">'+s.ability+'</span></div>';
+    });
+  }
+  if (v.away_stars && v.away_stars.length > 0) {
+    starCardsHtml += '<div style="font-size:11px;font-weight:700;color:#ef4444;margin:6px 0 4px">🏃 客队核心球星</div>';
+    v.away_stars.forEach(function(s){
+      starCardsHtml += '<div class="star-card">' +
+        '<span class="st-rank">⭐</span>' +
+        '<div class="st-info"><div class="st-name">'+s.name+'</div><div class="st-meta">状态'+s.form+' | 决定性'+s.clutch+' | '+s.note+'</div></div>' +
+        '<span class="st-ability" style="color:#ef4444">'+s.ability+'</span></div>';
+    });
+  }
+
+  // Star analysis
+  var signalsHtml = '';
+  if (v.star_analysis && v.star_analysis.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.star_analysis.map(function(s){return '<span class="signal-tag info">🔍 '+s+'</span>';}).join('') +
+      '</div>';
+  }
+
+  var diff = v.si_diff || 0;
+  var summaryBg = diff > 3 ? 'rgba(34,197,94,.08)' : (diff < -3 ? 'rgba(239,68,68,.08)' : 'rgba(234,179,8,.08)');
+  var summaryBorder = diff > 3 ? '#22c55e' : (diff < -3 ? '#ef4444' : '#eab308');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V11 分析总结</div>' +
+    '<div class="sc-text">' + (v.insight || '球星对比分析完成') + '</div></div>';
+
+  return buildLayerHTML('v11', 'V11 球星关键层', v, compHtml + starCardsHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V12 主教练层 (左右对比) ==========
+function buildLayerV12(v) {
+  if (!v || v.ci_home === undefined) return '';
+
+  var homeComps = v.components && v.components.home ? v.components.home : {};
+  var awayComps = v.components && v.components.away ? v.components.away : {};
+
+  var metrics = [
+    {name:'战术素养', h:parseFloat(homeComps['战术'])||5, a:parseFloat(awayComps['战术'])||5, max:10},
+    {name:'大赛经验', h:parseFloat(homeComps['经验'])||5, a:parseFloat(awayComps['经验'])||5, max:10},
+    {name:'临场应变', h:parseFloat(homeComps['临场'])||5, a:parseFloat(awayComps['临场'])||5, max:10},
+    {name:'更衣室掌控', h:parseFloat(homeComps['控制'])||5, a:parseFloat(awayComps['控制'])||5, max:10}
+  ];
+
+  var compHtml = buildCompareLayout(v.ci_home, v.ci_away, 'CI 教练指数', metrics, v.home_coach_notes, v.away_coach_notes);
+
+  // Coach names
+  compHtml += '<div style="display:flex;gap:10px;margin-top:8px">' +
+    '<div style="flex:1;text-align:center;font-size:10px;color:#94a3b8">🏠 主教练: <b style="color:#e2e8f0">'+(homeComps['教练']||'--')+'</b></div>' +
+    '<div style="flex:1;text-align:center;font-size:10px;color:#94a3b8">🏃 客教练: <b style="color:#e2e8f0">'+(awayComps['教练']||'--')+'</b></div>' +
+    '</div>';
+
+  // Coach analysis
+  var signalsHtml = '';
+  if (v.coach_analysis && v.coach_analysis.length > 0) {
+    signalsHtml = '<div class="signal-tags">' +
+      v.coach_analysis.map(function(s){return '<span class="signal-tag info">⚔ '+s+'</span>';}).join('') +
+      '</div>';
+  }
+
+  var diff = v.ci_diff || 0;
+  var summaryBg = diff > 3 ? 'rgba(34,197,94,.08)' : (diff < -3 ? 'rgba(239,68,68,.08)' : 'rgba(234,179,8,.08)');
+  var summaryBorder = diff > 3 ? '#22c55e' : (diff < -3 ? '#ef4444' : '#eab308');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBg+';border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V12 分析总结</div>' +
+    '<div class="sc-text">' + (v.insight || '教练对比分析完成') + '</div></div>';
+
+  return buildLayerHTML('v12', 'V12 主教练层', v, compHtml + signalsHtml + summaryHtml);
+}
+
+// ========== SHARED BUILDERS ==========
+
+// Generic layer HTML wrapper (for V1-V9)
+function buildLayerHTML(id, name, v, content) {
+  var riskTag = v.risk ? '<span class="lr" style="color:'+v.color+'">'+v.emoji+' '+v.risk+'</span>' : '';
+  return '<div class="layer-item"><div class="layer-h" onclick="toggleLayer(\''+id+'\')">' +
+    '<span class="ln">'+id.toUpperCase()+'</span><span class="lnm">'+name+'</span>'+riskTag+
+    '<span class="arrow" id="arr_'+id+'">▶</span></div>' +
+    '<div class="layer-d" id="ld_'+id+'">'+content+'</div></div>';
+}
+
+// Bar chart builder
+function buildBarChart(items) {
+  var html = '<div class="bar-chart">';
+  items.forEach(function(item){
+    var pct = Math.min(100, Math.max(0, (item.val / item.max * 100)));
+    var color = item.color || 'blue';
+    html += '<div class="bar-item">' +
+      '<div class="bar-label"><span class="bar-name">'+item.name+'</span><span class="bar-val">'+item.val+'</span></div>' +
+      '<div class="bar-track"><div class="bar-fill '+color+'" style="width:'+pct+'%"></div></div>' +
+      '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+// Dual pie/donut comparison (for V8 perceived vs real)
+function buildDualPie(perceived, real) {
+  var gap = Math.abs(perceived - real).toFixed(1);
+  var strokeDashPerceived = (perceived / 100 * 75.4).toFixed(1);
+  var strokeDashReal = (real / 100 * 75.4).toFixed(1);
+  return '<div class="pie-area">' +
+    '<div class="donut-wrap">' +
+      '<svg width="80" height="80" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="15" cy="15" r="12" fill="none" stroke="#eab308" stroke-width="3" stroke-dasharray="'+strokeDashPerceived+' 75.4" stroke-linecap="round"/></svg>' +
+      '<div class="donut-center"><div class="dc-big">'+(perceived).toFixed(0)+'%</div><div class="dc-sub">感知</div></div>' +
+    '</div>' +
+    '<div class="donut-wrap">' +
+      '<svg width="80" height="80" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="15" cy="15" r="12" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="'+strokeDashReal+' 75.4" stroke-linecap="round"/></svg>' +
+      '<div class="donut-center"><div class="dc-big">'+(real).toFixed(0)+'%</div><div class="dc-sub">真实</div></div>' +
+    '</div>' +
+    '<div class="pie-legend">' +
+      '<div class="pl-item"><span class="pl-dot" style="background:#eab308"></span><span class="pl-name">市场感知概率</span><span class="pl-val">'+(perceived).toFixed(1)+'%</span></div>' +
+      '<div class="pl-item"><span class="pl-dot" style="background:#22c55e"></span><span class="pl-name">真实分布概率</span><span class="pl-val">'+(real).toFixed(1)+'%</span></div>' +
+      '<div class="pl-item"><span class="pl-dot" style="background:#f97316"></span><span class="pl-name">认知偏差值</span><span class="pl-val">'+gap+'%</span></div>' +
+    '</div>' +
+    '</div>';
+}
+
+// Left-right comparison layout (V10-V12)
+function buildCompareLayout(homeVal, awayVal, label, metrics, homeNotes, awayNotes) {
+  var diff = homeVal - awayVal;
+  var diffCls = diff > 0 ? 'positive' : (diff < 0 ? 'negative' : 'neutral');
+  var diffSign = diff > 0 ? '+' : '';
+
+  var html = '';
+
+  // Top score comparison
+  html += '<div class="compare-wrap">' +
+    '<div class="compare-col home" style="text-align:center">' +
+      '<div class="cc-header" style="justify-content:center"><span class="cc-flag">🏠</span><span class="cc-name">主队</span></div>' +
+      '<div style="font-size:2em;font-weight:900;color:#22c55e">'+homeVal+'</div>' +
+      '<div style="font-size:10px;color:#94a3b8">'+label+'</div>' +
+    '</div>' +
+    '<div class="compare-divider">' +
+      '<span class="cd-icon">⚡</span>' +
+      '<span class="cd-gap '+diffCls+'">'+diffSign+diff.toFixed(1)+'</span>' +
+      '<span style="font-size:9px;color:#64748b">差距</span>' +
+    '</div>' +
+    '<div class="compare-col away" style="text-align:center">' +
+      '<div class="cc-header" style="justify-content:center"><span class="cc-flag">🏃</span><span class="cc-name">客队</span></div>' +
+      '<div style="font-size:2em;font-weight:900;color:#ef4444">'+awayVal+'</div>' +
+      '<div style="font-size:10px;color:#94a3b8">'+label+'</div>' +
+    '</div>' +
+    '</div>';
+
+  // Detail metrics comparison
+  html += '<div style="margin-top:8px">';
+  metrics.forEach(function(m){
+    var hPct = Math.min(100, Math.max(0, m.h / m.max * 100));
+    var aPct = Math.min(100, Math.max(0, m.a / m.max * 100));
+    html += '<div class="compare-metric">' +
+      '<div class="cm-name">'+m.name+'</div>' +
+      '<div style="display:flex;gap:6px;align-items:center">' +
+        '<span style="font-size:10px;color:#22c55e;min-width:20px">'+m.h+'</span>' +
+        '<div style="flex:1;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;display:flex">' +
+          '<div style="width:'+hPct+'%;height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:4px 0 0 4px"></div>' +
+          '<div style="width:'+(100-hPct)+'%;height:100%;background:transparent"></div>' +
+        '</div>' +
+        '<span style="font-size:9px;color:#64748b;min-width:20px;text-align:center">VS</span>' +
+        '<div style="flex:1;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;display:flex">' +
+          '<div style="width:'+aPct+'%;height:100%;background:linear-gradient(90deg,#dc2626,#ef4444);border-radius:0 4px 4px 0"></div>' +
+        '</div>' +
+        '<span style="font-size:10px;color:#ef4444;min-width:20px;text-align:right">'+m.a+'</span>' +
+      '</div>' +
+      '</div>';
+  });
+  html += '</div>';
+
+  // Notes
+  if (homeNotes || awayNotes) {
+    html += '<div style="display:flex;gap:10px;margin-top:6px">';
+    if (homeNotes) html += '<div style="flex:1;font-size:10px;color:#94a3b8;padding:4px 8px;background:rgba(34,197,94,.06);border-radius:4px">🏠 '+homeNotes+'</div>';
+    if (awayNotes) html += '<div style="flex:1;font-size:10px;color:#94a3b8;padding:4px 8px;background:rgba(239,68,68,.06);border-radius:4px">🏃 '+awayNotes+'</div>';
+    html += '</div>';
+  }
+
+  return html;
+}
+
+function buildScoreGrid(scores) {
+  // Take top 12 scores, group into 3 columns
+  var html = '';
+  var top12 = scores.slice(0, 12);
+  for (var i = 0; i < top12.length; i++) {
+    var s = top12[i];
+    var pct = (s.p * 100).toFixed(1);
+    var cls = i === 0 ? ' score-cell highlight' : 'score-cell';
+    var color = s.h > s.a ? '#22c55e' : (s.h === s.a ? '#eab308' : '#ef4444');
+    html += '<div class="' + cls + '">' +
+      '<div class="sc-score">' + s.h + '-' + s.a + '</div>' +
+      '<div class="sc-prob" style="color:' + color + '">' + pct + '%</div>' +
+      '</div>';
+  }
+  return html;
+}
+
+// Risk distribution donut chart
+function buildRiskDonut(rd, total) {
+  if (total === 0) return '';
+  var cx=40, cy=40, r=30, sw=10;
+  var circumference = 2 * Math.PI * r;
+  var segments = [
+    {val:rd.low, color:'#22c55e', label:'低风险'},
+    {val:rd.medium, color:'#eab308', label:'中风险'},
+    {val:rd.high, color:'#ef4444', label:'高风险'},
+    {val:rd.extreme, color:'#a855f7', label:'极端'}
+  ];
+  var offset = 0;
+  var paths = '';
+  segments.forEach(function(seg){
+    if (seg.val === 0) return;
+    var dashLen = (seg.val / total * circumference).toFixed(1);
+    paths += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+seg.color+'" stroke-width="'+sw+'" stroke-dasharray="'+dashLen+' '+circumference+'" stroke-dashoffset="'+(-offset).toFixed(1)+'" stroke-linecap="butt" transform="rotate(-90 '+cx+' '+cy+')"/>';
+    offset += parseFloat(dashLen);
+  });
+
+  var legendHtml = segments.filter(function(s){return s.val>0;}).map(function(s){
+    var pct = (s.val/total*100).toFixed(0);
+    return '<div class="pl-item"><span class="pl-dot" style="background:'+s.color+'"></span><span class="pl-name">'+s.label+'</span><span class="pl-val">'+s.val+'层 ('+pct+'%)</span></div>';
+  }).join('');
+
+  return '<div class="pie-area" style="justify-content:center">' +
+    '<div class="donut-wrap" style="width:90px;height:90px">' +
+    '<svg width="90" height="90" viewBox="0 0 80 80">' +
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#1e293b" stroke-width="'+sw+'"/>' +
+    paths +
+    '</svg>' +
+    '<div class="donut-center"><div class="dc-big">'+total+'</div><div class="dc-sub">总层数</div></div>' +
+    '</div>' +
+    '<div class="pie-legend">'+legendHtml+'</div>' +
+    '</div>';
+}
+
+function toggleLayer(id) {
+  var el = document.getElementById('ld_' + id);
+  var arr = document.getElementById('arr_' + id);
+  if (el.classList.contains('open')) {
+    el.classList.remove('open'); arr.textContent = '▶';
+  } else {
+    el.classList.add('open'); arr.textContent = '▼';
+  }
+}
+
+// ========== 赛后校对系统 ==========
+
+// 缓存最近一次预测结果，用于校对提交
+var lastPrediction = null;
+var lastPredMatchId = null;
+
+function openCalibPanel(matchId, home, away) {
+  if (calibOpenMatchId === matchId) {
+    calibOpenMatchId = null;
+  } else {
+    calibOpenMatchId = matchId;
+  }
+  renderMatchList();
+}
+
+function buildCalibPanel(matchId, home, away) {
+  var existing = calibrationsMap[matchId];
+  
+  if (existing) {
+    // 显示已有校对结果
+    return buildCalibResultHTML(existing);
+  }
+  
+  // 输入面板
+  return '<div class="calib-panel" onclick="event.stopPropagation()">' +
+    '<div class="cp-title">📝 赛后校对 — <span style="color:#22c55e">' + esc(home) + '</span> VS <span style="color:#ef4444">' + esc(away) + '</span></div>' +
+    '<div class="calib-input-row">' +
+      '<span class="ci-team home">' + esc(home) + '</span>' +
+      '<input id="calib_home_' + escAttr(matchId) + '" type="number" min="0" max="20" value="0" placeholder="进球">' +
+      '<span class="ci-vs">:</span>' +
+      '<input id="calib_away_' + escAttr(matchId) + '" type="number" min="0" max="20" value="0" placeholder="进球">' +
+      '<span class="ci-team away">' + esc(away) + '</span>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px">' +
+      '<button class="btn btn-success" onclick="event.stopPropagation();submitCalibration(\'' + escAttr(matchId) + '\',\'' + escAttr(home) + '\',\'' + escAttr(away) + '\')" style="font-size:.75em">✅ 提交校对</button>' +
+      '<button class="btn btn-outline" onclick="event.stopPropagation();calibOpenMatchId=null;renderMatchList()" style="font-size:.75em">取消</button>' +
+    '</div>' +
+    '</div>';
+}
+
+function submitCalibration(matchId, home, away) {
+  var hEl = document.getElementById('calib_home_' + escAttr(matchId));
+  var aEl = document.getElementById('calib_away_' + escAttr(matchId));
+  var hs = parseInt(hEl ? hEl.value : 0) || 0;
+  var as = parseInt(aEl ? aEl.value : 0) || 0;
+  
+  var body = {
+    match_id: matchId,
+    home: home,
+    away: away,
+    home_score: hs,
+    away_score: as
+  };
+  
+  // 附带预测数据（如果有）
+  if (lastPrediction && lastPredMatchId === matchId) {
+    body.prediction = lastPrediction;
+  }
+  
+  fetch(API_BASE + '/api/calibrate', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.ok && d.data) {
+        calibrationsMap[matchId] = d.data;
+        calibOpenMatchId = null;
+        renderMatchList();
+        // 在预测结果区域展示校对结果
+        showCalibToast(d.data);
+      }
+    })
+    .catch(function(e) {
+      alert('校对提交失败: ' + e.message);
+    });
+}
+
+function showCalibToast(calib) {
+  var results = document.getElementById('results');
+  var gradeColors = {'A':'#22c55e','B':'#60a5fa','C':'#eab308','D':'#f97316','F':'#ef4444'};
+  var gc = gradeColors[calib.grade] || '#94a3b8';
+  
+  var html = '<div class="calib-panel">' +
+    '<div class="cp-title">📊 校对完成</div>' +
+    buildCalibResultInner(calib) +
+    '<button class="btn btn-outline" onclick="this.parentElement.remove()" style="font-size:.7em;margin-top:6px">关闭</button>' +
+    '</div>';
+  
+  if (results.innerHTML.indexOf('predResult') >= 0) {
+    results.innerHTML += html;
+  } else {
+    results.innerHTML = html;
+  }
+}
+
+function buildCalibResultHTML(calib) {
+  return '<div class="calib-panel" onclick="event.stopPropagation()">' +
+    '<div class="cp-title">📊 赛后校对结果 <span style="font-size:.7em;color:#64748b">' + (calib.calibrated_at||'') + '</span></div>' +
+    buildCalibResultInner(calib) +
+    '<button class="btn btn-outline" onclick="event.stopPropagation();deleteCalibration(\'' + escAttr(calib.match_id) + '\')" style="font-size:.65em;margin-top:6px">🗑 删除重校</button>' +
+    '</div>';
+}
+
+function buildCalibResultInner(calib) {
+  var gradeColors = {'A':'#22c55e','B':'#60a5fa','C':'#eab308','D':'#f97316','F':'#ef4444'};
+  var gc = gradeColors[calib.grade] || '#94a3b8';
+  
+  var dev = calib.deviation;
+  var html = '';
+  
+  if (dev) {
+    // Grade display
+    html += '<div class="calib-result" style="background:' + gc + '10;border:2px solid ' + gc + '40">' +
+      '<div class="cr-grade" style="color:' + gc + '">' + calib.grade + '</div>' +
+      '<div class="cr-score">校准评分: ' + calib.calibration_score + '/100</div>';
+    
+    // Predicted vs Actual grid
+    html += '<div class="cr-grid">' +
+      '<div class="cr-label">预测</div><div></div><div class="cr-label">实际</div>' +
+      '<div class="cr-pred">主胜 ' + (dev.win_prob*100).toFixed(0) + '%</div>' +
+      '<div class="cr-icon">' + (dev.result_correct ? '✅' : '❌') + '</div>' +
+      '<div class="cr-actual">' + (dev.actual_result==='home'?'主胜':(dev.actual_result==='draw'?'平局':'客胜')) + '</div>' +
+      '<div class="cr-pred">预期 ' + dev.pred_home_exp + '-' + dev.pred_away_exp + '</div>' +
+      '<div class="cr-icon">→</div>' +
+      '<div class="cr-actual">实际 ' + calib.actual.score_str + '</div>' +
+      '</div>';
+    
+    // Deviation bars
+    var maxDev = Math.max(Math.abs(dev.goal_dev_home), Math.abs(dev.goal_dev_away), 0.5);
+    html += '<div class="cr-bars">' +
+      buildDevBar('主队进球偏差', dev.goal_dev_home, maxDev) +
+      buildDevBar('客队进球偏差', dev.goal_dev_away, maxDev) +
+      buildDevBar('总进球偏差', dev.goal_dev_total, maxDev) +
+      '</div>';
+    
+    // Score rank
+    if (dev.score_in_top) {
+      html += '<div style="font-size:.72em;color:#22c55e;margin-top:4px">✅ 实际比分在预测Top' + dev.score_rank + ' (概率' + (dev.score_prob*100).toFixed(1) + '%)</div>';
+    } else {
+      html += '<div style="font-size:.72em;color:#ef4444;margin-top:4px">❌ 实际比分未进入预测Top12</div>';
+    }
+    
+    html += '</div>';
+  } else {
+    html += '<div style="font-size:.78em;color:#94a3b8;padding:8px">无预测数据对照（仅记录比分）</div>';
+  }
+  
+  // Layer calibration
+  if (calib.layers) {
+    html += '<div class="cr-layers">';
+    html += '<div style="font-size:.72em;color:#64748b;margin-bottom:4px">各层校准建议:</div>';
+    var layerNames = ['v1','v2','v3','v4','v5','v6','v7','v8','v9','v10','v11','v12'];
+    layerNames.forEach(function(ln){
+      var l = calib.layers[ln];
+      if (!l) return;
+      var cls = l.need_calibration ? 'fail' : 'pass';
+      html += '<span class="crl-item ' + cls + '" title="' + l.note + '">' + ln.toUpperCase() + '</span>';
+    });
+    html += '</div>';
+  }
+  
+  return html;
+}
+
+function buildDevBar(name, dev, maxVal) {
+  var absVal = Math.abs(dev);
+  var pct = maxVal > 0 ? Math.min(100, absVal / maxVal * 100) : 0;
+  var color = Math.abs(dev) < 0.3 ? '#22c55e' : (Math.abs(dev) < 1.0 ? '#eab308' : '#ef4444');
+  var sign = dev > 0 ? '+' : '';
+  return '<div class="cr-bar-item">' +
+    '<span class="cr-bar-name">' + name + '</span>' +
+    '<div class="cr-bar-track"><div class="cr-bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
+    '<span style="color:' + color + ';font-weight:700;min-width:36px;text-align:right">' + sign + dev.toFixed(1) + '</span>' +
+    '</div>';
+}
+
+function deleteCalibration(matchId) {
+  if (!confirm('确定删除此校对记录并重新输入？')) return;
+  // 从本地map移除
+  delete calibrationsMap[matchId];
+  calibOpenMatchId = matchId;
+  renderMatchList();
+  // 服务器端：提交一个空预测的校对会覆盖旧的，这里我们用重新打开面板来处理
+}
+
+// 保存预测结果供校对使用
+function savePredictionForCalib(matchId, prediction) {
+  lastPrediction = prediction;
+  lastPredMatchId = matchId;
+}
+
+function clearForm() {
+  document.getElementById('f_home').value = '';
+  document.getElementById('f_away').value = '';
+  document.getElementById('f_ho').value = '1.50';
+  document.getElementById('f_d').value = '4.00';
+  document.getElementById('f_ao').value = '7.00';
+  selectedIdx = -1;
+  selectedHandicap = null;
+  isLiveData = false;
+  updateOddsBadge();
+  renderMatchList();
+  document.getElementById('results').innerHTML = '';
+}
+
+function initTeamDatalist() {
+  fetch(API_BASE + '/api/teams')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var html = '';
+      (d.teams||[]).forEach(function(t) {
+        html += '<option value="' + t + '">';
+      });
+      document.getElementById('teamList').innerHTML = html;
+    })
+    .catch(function(){});
+}
+</script>
+</body>
+</html>
