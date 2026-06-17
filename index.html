@@ -327,9 +327,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-
 <script src="engine_v12.js"></script>
 <script>
 // ========== Config ==========
-var API_BASE = 'https://webapi.sporttery.cn';  // 直接连体彩API
-var CORS_PROXY = 'https://api.allorigins.win/raw?url=';  // CORS代理
+var API_BASE = 'https://webapi.sporttery.cn';  // 体彩API直连
 var allMatches = [];
+var USE_BUILTIN_MATCHES = true;  // 使用内嵌最新赔率数据
 var selectedIdx = -1;
 var refreshTimer = null;
 var isLiveData = false;
@@ -364,60 +364,63 @@ function updateOddsBadge() {
   }
 }
 
+// ========== 内嵌最新赔率数据 (2026-06-18) ==========
+var BUILTIN_MATCHES = [{"id":"周三021","num":3021,"date":"2026-06-18","time":"01:00","league":"世界杯","home":"葡萄牙","away":"刚果金","handicap":"-2","spf_win":1.13,"spf_draw":5.86,"spf_lose":13.5,"rqspf_win":2.52,"rqspf_draw":3.75,"rqspf_lose":2.16,"handicap_val":-2},{"id":"周三022","num":3022,"date":"2026-06-18","time":"04:00","league":"世界杯","home":"英格兰","away":"巴拿马","handicap":"-3","spf_win":null,"spf_draw":null,"spf_lose":null,"rqspf_win":2.01,"rqspf_draw":4.25,"rqspf_lose":2.52,"handicap_val":-3},{"id":"周三023","num":3023,"date":"2026-06-18","time":"07:00","league":"世界杯","home":"加纳","away":"苏格兰","handicap":"0","spf_win":2.73,"spf_draw":3.0,"spf_lose":2.35,"rqspf_win":null,"rqspf_draw":null,"rqspf_lose":null,"handicap_val":0},{"id":"周三024","num":3024,"date":"2026-06-18","time":"22:30","league":"世界杯","home":"克罗地亚","away":"乌兹别克","handicap":"-1","spf_win":1.47,"spf_draw":3.85,"spf_lose":5.4,"rqspf_win":2.46,"rqspf_draw":3.35,"rqspf_lose":2.36,"handicap_val":-1},{"id":"周四001","num":4001,"date":"2026-06-19","time":"01:00","league":"世界杯","home":"哥伦比亚","away":"捷克","handicap":"-1","spf_win":null,"spf_draw":null,"spf_lose":null,"rqspf_win":3.02,"rqspf_draw":3.55,"rqspf_lose":1.94,"handicap_val":-1},{"id":"周四002","num":4002,"date":"2026-06-19","time":"04:00","league":"世界杯","home":"南非","away":"瑞士","handicap":"+1","spf_win":5.4,"spf_draw":3.75,"spf_lose":1.48,"rqspf_win":2.25,"rqspf_draw":3.35,"rqspf_lose":2.59,"handicap_val":1},{"id":"周四003","num":4003,"date":"2026-06-19","time":"07:00","league":"世界杯","home":"波黑","away":"加拿大","handicap":"+1","spf_win":5.05,"spf_draw":3.75,"spf_lose":1.51,"rqspf_win":2.17,"rqspf_draw":3.35,"rqspf_lose":2.71,"handicap_val":1},{"id":"周四004","num":4004,"date":"2026-06-19","time":"22:30","league":"世界杯","home":"土耳其","away":"巴拉圭","handicap":"-1","spf_win":null,"spf_draw":null,"spf_lose":null,"rqspf_win":2.59,"rqspf_draw":3.45,"rqspf_lose":2.21,"handicap_val":-1}];
+
+function parseMatchesFromAPI(api_data) {
+  var matches = [];
+  var matchList = (api_data.value && api_data.value.matchInfoList) || [];
+  matchList.forEach(function(day) {
+    (day.subMatchList || []).forEach(function(m) {
+      var had = m.had || {}, hhad = m.hhad || {};
+      var hasSPF = had.h && had.h !== '--' && had.h !== '';
+      var hasHHAD = hhad.h && hhad.h !== '--' && hhad.h !== '';
+      if (!hasSPF && !hasHHAD) return;
+      var gl = hhad.goalLine || '0';
+      matches.push({
+        id: m.matchNumStr || '', num: m.matchNum || '',
+        date: m.matchDate || '', time: (m.matchTime || '').slice(0,5),
+        league: m.leagueAbbName || '', home: m.homeTeamAbbName || '',
+        away: m.awayTeamAbbName || '', handicap: gl,
+        handicap_val: parseFloat(gl) || 0,
+        spf_win: hasSPF ? parseFloat(had.h) : null,
+        spf_draw: hasSPF ? parseFloat(had.d) : null,
+        spf_lose: hasSPF ? parseFloat(had.a) : null,
+        rqspf_win: hasHHAD ? parseFloat(hhad.h) : null,
+        rqspf_draw: hasHHAD ? parseFloat(hhad.d) : null,
+        rqspf_lose: hasHHAD ? parseFloat(hhad.a) : null,
+      });
+    });
+  });
+  return matches;
+}
+
 // ========== Data Loading ==========
 function loadMatches() {
   updateStatus('loading');
-  fetch(CORS_PROXY + encodeURIComponent('https://webapi.sporttery.cn/gateway/uniform/football/getMatchCalculatorV1.qry?channel=c&poolCode=hhad,had'))
+  
+  // 先尝试直连体彩API
+  fetch('https://webapi.sporttery.cn/gateway/uniform/football/getMatchCalculatorV1.qry?channel=c&poolCode=hhad,had')
     .then(function(r) { return r.json(); })
     .then(function(api_data) {
-      var matches = [];
-      var matchList = (api_data.value && api_data.value.matchInfoList) || [];
-      matchList.forEach(function(day) {
-        (day.subMatchList || []).forEach(function(m) {
-          var had = m.had || {};
-          var hhad = m.hhad || {};
-          var hasSPF = had.h && had.h !== '--' && had.h !== '';
-          var hasHHAD = hhad.h && hhad.h !== '--' && hhad.h !== '';
-          if (!hasSPF && !hasHHAD) return;
-          var gl = hhad.goalLine || '0';
-          var hcVal = parseFloat(gl) || 0;
-          matches.push({
-            id: m.matchNumStr || '',
-            num: m.matchNum || '',
-            date: m.matchDate || '',
-            time: (m.matchTime || '').slice(0,5),
-            league: m.leagueAbbName || '',
-            league_full: m.leagueAllName || '',
-            home: m.homeTeamAbbName || '',
-            home_full: m.homeTeamAllName || '',
-            away: m.awayTeamAbbName || '',
-            away_full: m.awayTeamAllName || '',
-            status: m.matchStatus || '',
-            handicap: gl,
-            handicap_val: hcVal,
-            spf_win: hasSPF ? parseFloat(had.h) : null,
-            spf_draw: hasSPF ? parseFloat(had.d) : null,
-            spf_lose: hasSPF ? parseFloat(had.a) : null,
-            rqspf_win: hasHHAD ? parseFloat(hhad.h) : null,
-            rqspf_draw: hasHHAD ? parseFloat(hhad.d) : null,
-            rqspf_lose: hasHHAD ? parseFloat(hhad.a) : null,
-          });
-        });
-      });
+      var matches = parseMatchesFromAPI(api_data);
       if (matches.length > 0) {
         allMatches = matches;
         renderMatchList();
         updateStatus('live', matches.length);
+      } else {
+        useBuiltin();
       }
     })
     .catch(function() {
-      updateStatus('error');
+      useBuiltin();
     });
-}
-
-function refreshOdds(silent) {
-  if (!silent) updateStatus('loading');
-  loadMatches();
+  
+  function useBuiltin() {
+    allMatches = BUILTIN_MATCHES;
+    renderMatchList();
+    updateStatus('cached', BUILTIN_MATCHES.length, ' (内嵌数据)');
+  }
 }
 
 function updateStatus(state, count, label) {
