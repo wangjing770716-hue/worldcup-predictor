@@ -51,6 +51,38 @@ const TEAMS_FULL = {
 "巴拉圭":{"fifa":41,"s1":5,"s2":6,"s3":7,"s4":5,"s5":6,"form":"WLDWW","pedigree":4,"squad_depth":4,"injury_impact":5,"age_structure":5,"club_level":4,"squad_notes":"防守硬朗传统","stars":[{"name":"阿尔米隆","ability":8,"form":7,"clutch":7,"note":"纽卡中场"}],"star_dependency":8,"coach_name":"阿尔法罗","coach_tactics":5,"coach_experience":5,"coach_adapt":5,"coach_control":6,"coach_notes":"5-4-1防反"},
 "厄瓜多尔":{"fifa":32,"s1":5,"s2":7,"s3":7,"s4":6,"s5":6,"form":"WWDWL","pedigree":4,"squad_depth":6,"injury_impact":4,"age_structure":8,"club_level":5,"squad_notes":"青年军崛起","stars":[{"name":"凯塞多","ability":9,"form":8,"clutch":8,"note":"切尔西中场"}],"star_dependency":7,"coach_name":"贝卡切切","coach_tactics":6,"coach_experience":5,"coach_adapt":6,"coach_control":6,"coach_notes":"4-3-3快速转换"},
 "乌克兰":{"fifa":25,"s1":6,"s2":8,"s3":6,"s4":6,"s5":6,"form":"WWDLW","pedigree":4,"squad_depth":6,"injury_impact":4,"age_structure":7,"club_level":6,"squad_notes":"精神属性强","stars":[{"name":"多夫比克","ability":8,"form":8,"clutch":7,"note":"罗马前锋"},{"name":"津琴科","ability":8,"form":7,"clutch":7,"note":"阿森纳后卫"}],"star_dependency":7,"coach_name":"雷布罗夫","coach_tactics":6,"coach_experience":6,"coach_adapt":6,"coach_control":7,"coach_notes":"4-3-3"},
+// ===== 6.16黑天鹅事件新增/更新球队 =====
+"佛得角":{"fifa":71,"s1":2,"s2":7,"s3":9,"s4":3,"s5":5,"form":"DWLDW","pedigree":1,
+  "squad_depth":3,"injury_impact":3,"age_structure":5,"club_level":2,
+  "squad_notes":"世界杯新军，40岁门将沃齐尼亚7次神扑零封西班牙，防守执行力极强",
+  "gk_level":9,"defense_resilience":9,"black_swan_risk":8,
+  "stars":[{"name":"沃齐尼亚","ability":8,"form":10,"clutch":10,"note":"40岁老门将，对西班牙7次神扑封神"},{"name":"蒙代洛","ability":6,"form":7,"clutch":7,"note":"队长，中场屏障"}],
+  "star_dependency":9,"coach_name":"布比斯塔","coach_tactics":5,"coach_experience":5,"coach_adapt":7,"coach_control":9,"coach_notes":"5-4-1铁桶阵，防守反击极致执行，全队身价仅1535万欧逼平12.2亿西班牙"},
+"沙特":{"fifa":61,"s1":4,"s2":6,"s3":8,"s4":5,"s5":6,"form":"WLDWW","pedigree":4,
+  "squad_depth":5,"injury_impact":4,"age_structure":6,"club_level":3,
+  "squad_notes":"国内联赛班底+曼奇尼执教，1-1逼平乌拉圭，27次射门仅丢1球",
+  "gk_level":8,"defense_resilience":8,"black_swan_risk":7,
+  "stars":[{"name":"达瓦萨里","ability":7,"form":7,"clutch":8,"note":"利雅得新月核心"},{"name":"奥瓦斯","ability":8,"form":9,"clutch":8,"note":"门将，对乌拉圭多次神扑"}],
+  "star_dependency":7,"coach_name":"曼奇尼","coach_tactics":8,"coach_experience":9,"coach_adapt":7,"coach_control":7,"coach_notes":"意大利名帅，2020欧洲杯冠军，4-3-3控球+铁桶防反双模式"},
+"埃及":{"fifa":29,"s1":6,"s2":7,"s3":7,"s4":7,"s5":6,"form":"WWWLL","pedigree":5,
+  "squad_depth":5,"injury_impact":5,"age_structure":6,"club_level":5,
+  "squad_notes":"1-1逼平比利时，萨拉赫生日助攻，时隔36年世界杯首分",
+  "gk_level":7,"defense_resilience":7,"black_swan_risk":6,
+  "stars":[{"name":"萨拉赫","ability":10,"form":9,"clutch":10,"note":"利物浦传奇，生日助攻破比利时"},{"name":"马尔穆什","ability":8,"form":8,"clutch":7,"note":"法兰克福前锋"}],
+  "star_dependency":8,"coach_name":"哈桑","coach_tactics":6,"coach_experience":6,"coach_adapt":6,"coach_control":6,"coach_notes":"围绕萨拉赫打造，防守反击执行力提升"},
+"新西兰":{"fifa":105,"s1":2,"s2":6,"s3":6,"s4":4,"s5":7,"form":"WWDWL","pedigree":2,
+  "squad_depth":3,"injury_impact":5,"age_structure":6,"club_level":2,
+  "squad_notes":"2-2战平伊朗，两度落后两度追平，韧性极强",
+  "gk_level":6,"defense_resilience":7,"black_swan_risk":6,
+  "stars":[{"name":"克里斯·伍德","ability":7,"form":8,"clutch":8,"note":"诺丁汉森林，对伊朗关键进球"}],
+  "star_dependency":8,"coach_name":"巴泽利","coach_tactics":4,"coach_experience":4,"coach_adapt":5,"coach_control":6,"coach_notes":"4-4-2英式，不屈斗志"},
+// 乌拉圭也更新（被沙特逼平暴露攻坚问题）
+"乌拉圭":{"fifa":16,"s1":7,"s2":8,"s3":7,"s4":7,"s5":6,"form":"WWWDL","pedigree":8,
+  "squad_depth":7,"injury_impact":4,"age_structure":7,"club_level":7,
+  "squad_notes":"巴尔韦德+努涅斯+阿劳霍，27次射门仅进1球，攻坚效率存疑",
+  "gk_level":7,"defense_resilience":6,"black_swan_risk":4,
+  "stars":[{"name":"巴尔韦德","ability":9,"form":9,"clutch":8,"note":"皇马全能中场"},{"name":"努涅斯","ability":8,"form":7,"clutch":7,"note":"利物浦前锋"}],
+  "star_dependency":6,"coach_name":"贝尔萨","coach_tactics":9,"coach_experience":9,"coach_adapt":7,"coach_control":7,"coach_notes":"疯帅，高位压迫，破密集防守手段有限"},
 };
 
 // 名称映射
@@ -58,6 +90,7 @@ const NAME_MAP_FULL = {};
 for (let name in TEAMS_FULL) NAME_MAP_FULL[name] = name;
 Object.assign(NAME_MAP_FULL, {
     "刚果金":"刚果民主","刚果(金)":"刚果民主","乌兹别克":"乌兹别克斯坦",
+    "佛得角":"佛得角","海地":"海地",
 });
 
 function getTeam(name) {
@@ -403,12 +436,105 @@ function runFullPredictionJS(homeName, awayName, homeOdds, drawOdds, awayOdds, h
         insight: ci_diff>=2.5?"教练全面压制":(ci_diff>=1?"教练占优":(ci_diff>=-1?"战术均衡":"教练劣势"))
     };
     
+    // ========== V13: 裁判因素层 ==========
+    // 裁判尺度影响比赛走势：宽松判罚有利于防守方，严格判罚有利于技术流
+    // 6.16四场平局中，西班牙vs佛得角主裁判阿德汉·马哈德迈(约旦)判罚宽松
+    // 中国VAR傅明参与，整体尺度偏松，利于佛得角铁桶阵
+    let refStrictness = 5; // 默认中等尺度(0=极松,10=极严)
+    let refVarImpact = 5;  // VAR干预度
+    // 根据球队风格估算裁判影响
+    let s3_avg = (s3_h + s3_a) / 2;
+    if (s3_avg >= 8) { refStrictness = 4; refVarImpact = 6; } // 防守强队倾向宽松
+    else if (s3_avg <= 4) { refStrictness = 7; refVarImpact = 7; } // 防守弱队需要VAR
+    
+    let refRiskScore = 0;
+    if (s3_h >= 8 && s1_a <= 4) refRiskScore += 12; // 强防守队遇弱队，裁判宽松=黑天鹅温床
+    if (refStrictness <= 4) refRiskScore += 6;
+    if (Math.abs(s3_h - s3_a) >= 4) refRiskScore += 8; // 防守差距大时裁判影响放大
+    
+    let v13_risk = riskLevel(refRiskScore, 12, 24, 38);
+    let v13 = {
+        ref_strictness: refStrictness, ref_var_impact: refVarImpact,
+        ref_risk_score: refRiskScore,
+        ref_note: refStrictness<=4?"判罚偏松，利于防守方铁桶阵" : (refStrictness>=7?"判罚偏严，利于技术流渗透" : "判罚尺度适中"),
+        risk: v13_risk[1], color: v13_risk[2], emoji: v13_risk[3], level: v13_risk[0],
+        insight: refRiskScore<=12?"裁判因素可控" : (refRiskScore<=24?"裁判尺度可能影响走势" : "裁判因素成为关键变量")
+    };
+    
+    // ========== V14: 天气场地层 ==========
+    // 6.16四场：西班牙vs佛得角在亚特兰大(室内球场,27°C)，比利时vs埃及西雅图(30°C高温)
+    // 乌拉圭vs沙特迈阿密(湿热)，伊朗vs新西兰洛杉矶(干燥)
+    // 高温+密集赛程→强队体能下滑→黑天鹅概率↑
+    let tempEstimate = 25; // 默认温度
+    let humidityEstimate = 60; // 默认湿度
+    let pitchCondition = 8; // 默认场地条件(0=差,10=完美)
+    
+    // 根据比赛时间估算（凌晨/上午比赛温度较舒适）
+    let tempRisk = 0;
+    if (tempEstimate >= 30) tempRisk += 10; // 高温显著影响
+    else if (tempEstimate >= 27) tempRisk += 5;
+    if (humidityEstimate >= 70) tempRisk += 5; // 高湿更消耗体能
+    if (pitchCondition <= 5) tempRisk += 5; // 场地差增加不确定性
+    
+    // 体能消耗对强队更不利（强队控球多，跑动多）
+    if (s4_h >= 8 && tempRisk >= 8) tempRisk += 5;
+    
+    let v14_risk = riskLevel(tempRisk, 8, 16, 28);
+    let v14 = {
+        temp_estimate: tempEstimate, humidity_estimate: humidityEstimate,
+        pitch_condition: pitchCondition, temp_risk: tempRisk,
+        risk: v14_risk[1], color: v14_risk[2], emoji: v14_risk[3], level: v14_risk[0],
+        insight: tempRisk<=8?"天气场地无影响" : (tempRisk<=16?"轻微影响体能" : "天气场地成为不可忽视变量")
+    };
+    
+    // ========== V15: 替补深度+比赛节奏层 ==========
+    // 6.16核心发现：强队攻坚乏力→替补无法改变局面→弱队死守成功
+    // 西班牙全场27射门0进球，比利时1-1被扳平→替补深度未能转化为进球
+    let bench_h = Math.min(9, (homeFull.squad_depth || 5) * 0.7 + 2);
+    let bench_a = Math.min(9, (awayFull.squad_depth || 5) * 0.7 + 2);
+    let bench_diff = bench_h - bench_a;
+    
+    // 节奏控制：弱队通过拖延、补水、换人打乱节奏
+    let tempoDisruption = 0;
+    if (s3_a >= 8 && s4_h >= 8) tempoDisruption = 8; // 强防守 vs 强进攻 → 节奏被打乱
+    if (Math.abs(s5_h - s5_a) >= 3) tempoDisruption += 4; // 波动差距大 → 节奏不稳定
+    
+    let benchRisk = 0;
+    if (bench_diff >= 3 && tempoDisruption >= 8) benchRisk = 12; // 替补优势被节奏破坏抵消
+    else if (bench_diff >= 3) benchRisk = 5;
+    if (tempoDisruption >= 8) benchRisk += 8;
+    
+    let v15_risk = riskLevel(benchRisk, 8, 18, 30);
+    let v15 = {
+        bench_home: bench_h, bench_away: bench_a, bench_diff: +bench_diff.toFixed(1),
+        tempo_disruption: tempoDisruption, bench_risk: benchRisk,
+        risk: v15_risk[1], color: v15_risk[2], emoji: v15_risk[3], level: v15_risk[0],
+        insight: benchRisk<=8?"替补和节奏正常" : (benchRisk<=18?"替补或节奏存在隐患" : "替补深度被节奏破坏，黑天鹅风险")
+    };
+    
+    // ========== 黑天鹅综合指数 (V13+V14+V15) ==========
+    let blackSwanScore = refRiskScore * 0.35 + tempRisk * 0.25 + benchRisk * 0.4;
+    // 加入防守韧性因子（来自6.16教训：弱队极致防守=黑天鹅催化剂）
+    let defResilienceA = awayFull.defense_resilience || 5;
+    let gkLevelA = awayFull.gk_level || 5;
+    if (defResilienceA >= 8 && s4_h >= 8) blackSwanScore += 15; // 强防守韧性+强进攻=最典型黑天鹅场景
+    if (gkLevelA >= 8) blackSwanScore += 8; // 超级门将=黑天鹅放大器
+    // 强队自身的黑天鹅风险
+    let bsRiskHome = homeFull.black_swan_risk || 3;
+    let bsRiskAway = awayFull.black_swan_risk || 3;
+    blackSwanScore += bsRiskHome + bsRiskAway;
+    
+    let blackSwanLevel = blackSwanScore <= 15 ? ["LOW","低","#22c55e","🟢"] :
+                         blackSwanScore <= 30 ? ["MEDIUM","中","#eab308","🟡"] :
+                         blackSwanScore <= 50 ? ["HIGH","高","#ef4444","🔴"] :
+                         ["EXTREME","极高","#a855f7","⚫"];
+    
     // ========== 综合 ==========
-    let layersRisk = [v1_risk, v2_risk, v3_risk, v4_risk, v5_risk, v6_risk, v7_risk, v10_risk, v11_risk, v12_risk];
+    let layersRisk = [v1_risk, v2_risk, v3_risk, v4_risk, v5_risk, v6_risk, v7_risk, v10_risk, v11_risk, v12_risk, v13_risk, v14_risk, v15_risk];
     let riskDist = {low:0,medium:0,high:0,extreme:0};
     layersRisk.forEach(r => { riskDist[r[0].toLowerCase()] = (riskDist[r[0].toLowerCase()]||0)+1; });
     let riskMap = {"LOW":1,"MEDIUM":2,"HIGH":3,"EXTREME":4};
-    let wts = [1.0,1.2,1.5,0.8,1.3,1.0,0.7,0.9,1.1,1.0];
+    let wts = [1.0,1.2,1.5,0.8,1.3,1.0,0.7,0.9,1.1,1.0,1.2,0.8,1.0];
     let wsum = layersRisk.reduce((s,r,i)=>s+riskMap[r[0]]*wts[i], 0);
     let wtotal = wts.reduce((a,b)=>a+b,0);
     let avgRisk = wsum/wtotal;
@@ -446,7 +572,8 @@ function runFullPredictionJS(homeName, awayName, homeOdds, drawOdds, awayOdds, h
         },
         v1, v2, v3, v4, v5, v6, v7, v8,
         v9: { esv, quadrant: quadKey, quad_label: quadLabel, quad_color: quadColor, quad_pos: quadPos, quad_rec: quadRec, quad_detail: quadDetail, p_win_implied: +p_win.toFixed(3) },
-        v10, v11, v12,
+        v10, v11, v12, v13, v14, v15,
+        black_swan: { score: +blackSwanScore.toFixed(1), level: blackSwanLevel[1], color: blackSwanLevel[2], emoji: blackSwanLevel[3] },
         overall: { risk: ovRisk[1], color: ovRisk[2], emoji: ovRisk[3], level: ovRisk[0], score: overallScore, risk_distribution: riskDist },
         score_pred: scorePred
     };

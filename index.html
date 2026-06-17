@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>⚽ 世界杯V12预测系统 · 实时赔率版</title>
+<title>⚽ 世界杯V15预测系统 · 黑天鹅版</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;line-height:1.6}
@@ -271,8 +271,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-
 <body>
 <div class="wrap">
 <div class="hd">
-  <h1>⚽ 世界杯V12预测系统 <span class="badge">实时赔率</span></h1>
-  <div class="sub">对接中国体育彩票竞彩网 · 实时赔率自动填充 · V1-V12十二层AI分析</div>
+  <h1>⚽ 世界杯V15预测系统 <span class="badge">黑天鹅版</span></h1>
+  <div class="sub">对接中国体育彩票竞彩网 · V1-V15十五层AI分析 · 6.16黑天鹅数据已录入</div>
   <div class="src" id="updateTime"></div>
 </div>
 
@@ -315,7 +315,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-
   </div>
   <div id="oddsBadge"></div>
   <div class="btn-row">
-    <button class="btn btn-success" onclick="runPredict()">🔮 执行V1-V12预测</button>
+    <button class="btn btn-success" onclick="runPredict()">🔮 执行V1-V15预测</button>
     <button class="btn btn-outline" onclick="clearForm()">清空</button>
   </div>
 </div>
@@ -564,7 +564,7 @@ function runPredict() {
     return;
   }
   
-  document.getElementById('results').innerHTML = '<div class="card"><div class="loading"><span class="spinner"></span>V1-V12全维度分析中...</div></div>';
+  document.getElementById('results').innerHTML = '<div class="card"><div class="loading"><span class="spinner"></span>V1-V15全维度分析中...</div></div>';
   
   // 使用JS引擎直接计算（无后端依赖）
   setTimeout(function() {
@@ -606,7 +606,8 @@ function renderPrediction(data) {
   // 构建 V1-V12 详细层
   var layersHtml = buildLayerV1(v1) + buildLayerV2(v2) + buildLayerV3(v3) + buildLayerV4(v4) +
                    buildLayerV5(v5) + buildLayerV6(v6) + buildLayerV7(v7) + buildLayerV8(v8) +
-                   buildLayerV9(v9) + buildLayerV10(data.v10) + buildLayerV11(data.v11) + buildLayerV12(data.v12);
+                   buildLayerV9(v9) + buildLayerV10(data.v10) + buildLayerV11(data.v11) + buildLayerV12(data.v12) +
+                   buildLayerV13(data.v13) + buildLayerV14(data.v14) + buildLayerV15(data.v15) + buildBlackSwan(data.black_swan);
 
   // 赔率来源
   var oddsSource = m.odds.home !== 1.50 ? '竞彩实时' : 'AI推算';
@@ -625,7 +626,7 @@ function renderPrediction(data) {
     '<span class="emoji">' + ov.emoji + '</span><span class="label" style="color:' + ov.color + '">' + ov.risk + '</span>' +
     '<span class="score">综合评分: ' + ov.score + '/100</span></div>' +
     // 风险分布
-    '<div style="margin:8px 0;font-size:.75em;color:#94a3b8">V1-V12风险分布: 🟢低风险×' + rd.low + ' 🟡中风险×' + rd.medium + ' 🔴高风险×' + rd.high + ' ⚫极端×' + rd.extreme + '</div>' +
+    '<div style="margin:8px 0;font-size:.75em;color:#94a3b8">V1-V15风险分布: 🟢低风险×' + rd.low + ' 🟡中风险×' + rd.medium + ' 🔴高风险×' + rd.high + ' ⚫极端×' + rd.extreme + '</div>' +
     riskPieHtml +
     '<div style="display:flex;width:100%;margin-bottom:10px">' + rdBar + '</div>' +
     '</div>' +
@@ -680,7 +681,7 @@ function renderPrediction(data) {
     '</div>' +
 
     // V1-V9 分层
-    '<div style="font-weight:700;margin:14px 0 6px">🔬 V1-V12 全维度分层分析</div>' +
+    '<div style="font-weight:700;margin:14px 0 6px">🔬 V1-V15 全维度分层分析 (含6.16黑天鹅数据)</div>' +
     layersHtml +
     '</div>';
 
@@ -1071,6 +1072,89 @@ function buildLayerV12(v) {
     '<div class="sc-text">' + (v.insight || '教练对比分析完成') + '</div></div>';
 
   return buildLayerHTML('v12', 'V12 主教练层', v, compHtml + signalsHtml + summaryHtml);
+}
+
+// ========== V13 裁判因素层 ==========
+function buildLayerV13(v) {
+  if (!v || v.ref_risk_score === undefined) return '';
+  var bars = [
+    {name:'裁判风险分', val:v.ref_risk_score, max:50, color:riskBarColor(v.ref_risk_score)},
+    {name:'判罚宽松度', val:v.ref_strictness, max:10, color:v.ref_strictness<=4?'green':(v.ref_strictness>=7?'red':'yellow')},
+    {name:'VAR干预度', val:v.ref_var_impact, max:10, color:'purple'}
+  ];
+  var chartHtml = buildBarChart(bars);
+  chartHtml += '<div style="font-size:11px;color:#e2e8f0;margin:6px 0;padding:6px 8px;background:#1e293b;border-radius:4px">⚖ '+v.ref_note+'</div>';
+  
+  var summaryBorder = v.ref_risk_score>=24?'#ef4444':(v.ref_risk_score>=12?'#eab308':'#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBorder+'10;border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V13 分析总结</div>' +
+    '<div class="sc-text">'+v.insight+'</div></div>';
+  return buildLayerHTML('v13', 'V13 裁判因素层', v, chartHtml + summaryHtml);
+}
+
+// ========== V14 天气场地层 ==========
+function buildLayerV14(v) {
+  if (!v || v.temp_risk === undefined) return '';
+  var bars = [
+    {name:'天气风险分', val:v.temp_risk, max:35, color:riskBarColor(v.temp_risk)},
+    {name:'温度估算', val:v.temp_estimate, max:40, color:'red'},
+    {name:'湿度估算', val:v.humidity_estimate, max:100, color:'cyan'},
+    {name:'场地条件', val:v.pitch_condition, max:10, color:'blue'}
+  ];
+  var chartHtml = buildBarChart(bars);
+  
+  var summaryBorder = v.temp_risk>=16?'#ef4444':(v.temp_risk>=8?'#eab308':'#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBorder+'10;border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V14 分析总结</div>' +
+    '<div class="sc-text">'+v.insight+'</div></div>';
+  return buildLayerHTML('v14', 'V14 天气场地层', v, chartHtml + summaryHtml);
+}
+
+// ========== V15 替补+节奏层 ==========
+function buildLayerV15(v) {
+  if (!v || v.bench_risk === undefined) return '';
+  var bars = [
+    {name:'替补+节奏风险', val:v.bench_risk, max:35, color:riskBarColor(v.bench_risk)},
+    {name:'主队替补', val:v.bench_home, max:10, color:'green'},
+    {name:'客队替补', val:v.bench_away, max:10, color:'red'},
+    {name:'节奏破坏', val:v.tempo_disruption, max:15, color:'purple'}
+  ];
+  var chartHtml = buildBarChart(bars);
+  
+  var summaryBorder = v.bench_risk>=18?'#ef4444':(v.bench_risk>=8?'#eab308':'#22c55e');
+  var summaryHtml = '<div class="summary-card" style="background:'+summaryBorder+'10;border-left-color:'+summaryBorder+'">' +
+    '<div class="sc-title" style="color:'+summaryBorder+'">📋 V15 分析总结</div>' +
+    '<div class="sc-text">'+v.insight+'</div></div>';
+  return buildLayerHTML('v15', 'V15 替补节奏层', v, chartHtml + summaryHtml);
+}
+
+// ========== 黑天鹅综合指数 ==========
+function buildBlackSwan(bs) {
+  if (!bs || bs.score === undefined) return '';
+  var pct = Math.min(100, Math.max(0, bs.score / 80 * 100));
+  var color = bs.color || '#a855f7';
+  var html = '<div class="layer-item"><div class="layer-h" onclick="toggleLayer(\'blackswan\')">' +
+    '<span class="ln" style="background:'+color+'20;color:'+color+'">BS</span>' +
+    '<span class="lnm">⚡ 黑天鹅风险指数</span>' +
+    '<span class="lr" style="color:'+color+'">'+bs.emoji+' '+bs.level+'</span>' +
+    '<span class="arrow" id="arr_blackswan">▶</span></div>' +
+    '<div class="layer-d" id="ld_blackswan">' +
+    '<div style="text-align:center;padding:12px 0">' +
+    '<div style="font-size:3em;font-weight:900;color:'+color+'">'+bs.score.toFixed(0)+'</div>' +
+    '<div style="font-size:.85em;color:#94a3b8">黑天鹅风险评分 (0-100)</div>' +
+    '<div style="margin:8px 0;height:10px;background:#1e293b;border-radius:5px;overflow:hidden">' +
+    '<div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444,#a855f7);border-radius:5px"></div></div>' +
+    '<div style="font-size:.75em;color:#94a3b8">🟢低 '+Array(10).fill('').map(function(_,i){return '<span style="color:'+(i<3?'#22c55e':i<6?'#eab308':i<8?'#ef4444':'#a855f7')+'">|</span>';}).join('')+' 🔴高</div>' +
+    '</div>' +
+    '<div class="summary-card" style="background:'+color+'10;border-left-color:'+color+'">' +
+    '<div class="sc-title" style="color:'+color+'">⚡ 黑天鹅分析</div>' +
+    '<div class="sc-text">' +
+    (bs.score<=15?'当前比赛黑天鹅风险较低，预测模型可信度较高。各项指标（裁判、天气、替补、防守韧性）均在正常范围。' :
+     bs.score<=30?'存在一定黑天鹅风险。建议关注裁判尺度、天气条件和替补深度等因素，这些可能成为比赛走势的转折点。参考6.16四场全平事件——当防守韧性极高的弱队遇到攻坚乏力的强队时，平局概率大幅上升。' :
+     bs.score<=50?'黑天鹅风险较高！类似6月16日西班牙0-0佛得角的场景可能出现：弱队极致防守+强队攻坚乏力+裁判宽松+天气因素=爆冷温床。建议降低预期，谨慎对待。' :
+     '极高黑天鹅风险！多重因素叠加：裁判尺度、天气条件、防守韧性、替补深度、节奏控制均指向爆冷可能。6.16四场全平已证明：身价和排名在极致防守面前可能失效。强烈建议重新评估预测结果。') +
+    '</div></div></div></div>';
+  return html;
 }
 
 // ========== SHARED BUILDERS ==========
