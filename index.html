@@ -412,7 +412,6 @@ function renderMatchList() {
   for (var i = 0; i < allMatches.length; i++) {
     var m = allMatches[i];
     var sel = selectedIdx === i ? ' sel' : '';
-    var hasSPF = m.spf_win !== null && m.spf_win !== undefined;
     var statusIcon = '<span style="color:#94a3b8">让' + (m.handicap||'0') + '</span>';
     
     // Check if calibrated
