@@ -328,8 +328,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-
 <script>
 // ========== Config ==========
 var allMatches = [];
+var CORS_PROXIES = ['https://api.allorigins.win/raw?url=', 'https://corsproxy.io/?'];
+var SPORTTERY_URL = 'https://webapi.sporttery.cn/gateway/uniform/football/getMatchCalculatorV1.qry?channel=c&poolCode=hhad,had';
 var selectedIdx = -1;
-var refreshTimer = null;
 var isLiveData = false;
 
 // ========== Init ==========
@@ -361,25 +362,87 @@ function updateOddsBadge() {
   }
 }
 
-// ========== 内嵌比赛数据 ==========
+// ========== 内嵌比赛数据 (兜底) ==========
 var BUILTIN_MATCHES = [{"id":"周三021","date":"2026-06-18","time":"01:00","league":"世界杯","home":"葡萄牙","away":"刚果金","handicap":"-2","handicap_val":-2},{"id":"周三022","date":"2026-06-18","time":"04:00","league":"世界杯","home":"英格兰","away":"克罗地亚","handicap":"-1","handicap_val":-1},{"id":"周三023","date":"2026-06-18","time":"07:00","league":"世界杯","home":"加纳","away":"巴拿马","handicap":"-1","handicap_val":-1},{"id":"周三024","date":"2026-06-18","time":"10:00","league":"世界杯","home":"乌兹别克","away":"哥伦比亚","handicap":"+1","handicap_val":0},{"id":"周三201","date":"2026-06-17","time":"23:00","league":"芬超","home":"赫尔辛基","away":"国际图尔","handicap":"-1","handicap_val":-1},{"id":"周三202","date":"2026-06-17","time":"23:00","league":"芬超","home":"坦山猫","away":"雅罗","handicap":"-1","handicap_val":-1},{"id":"周三203","date":"2026-06-17","time":"23:00","league":"芬超","home":"TPS图尔","away":"库奥皮奥","handicap":"+1","handicap_val":0},{"id":"周三204","date":"2026-06-18","time":"02:00","league":"芬超","home":"赫尔火花","away":"拉赫蒂","handicap":"-1","handicap_val":-1},{"id":"周三205","date":"2026-06-18","time":"02:00","league":"芬超","home":"塞伊奈","away":"瓦萨","handicap":"-1","handicap_val":-1},{"id":"周四025","date":"2026-06-19","time":"00:00","league":"世界杯","home":"捷克","away":"南非","handicap":"-1","handicap_val":-1},{"id":"周四026","date":"2026-06-19","time":"03:00","league":"世界杯","home":"瑞士","away":"波黑","handicap":"-1","handicap_val":-1},{"id":"周四027","date":"2026-06-19","time":"06:00","league":"世界杯","home":"加拿大","away":"卡塔尔","handicap":"-1","handicap_val":-1},{"id":"周四028","date":"2026-06-19","time":"09:00","league":"世界杯","home":"墨西哥","away":"韩国","handicap":"-1","handicap_val":-1},{"id":"周四201","date":"2026-06-18","time":"17:59","league":"芬超","home":"AC奥卢","away":"玛丽港","handicap":"-1","handicap_val":-1},{"id":"周五029","date":"2026-06-20","time":"03:00","league":"世界杯","home":"美国","away":"澳大利亚","handicap":"-1","handicap_val":-1},{"id":"周五030","date":"2026-06-20","time":"06:00","league":"世界杯","home":"苏格兰","away":"摩洛哥","handicap":"+1","handicap_val":0},{"id":"周五031","date":"2026-06-20","time":"08:30","league":"世界杯","home":"巴西","away":"海地","handicap":"-2","handicap_val":-2},{"id":"周五032","date":"2026-06-20","time":"11:00","league":"世界杯","home":"土耳其","away":"巴拉圭","handicap":"-1","handicap_val":-1}];
+
+function parseSportteryData(api_data) {
+  var matches = [];
+  var matchList = (api_data.value && api_data.value.matchInfoList) || [];
+  matchList.forEach(function(day) {
+    (day.subMatchList || []).forEach(function(m) {
+      var had = m.had || {}, hhad = m.hhad || {};
+      var hasSPF = had.h && had.h !== '--' && had.h !== '';
+      var hasHHAD = hhad.h && hhad.h !== '--' && hhad.h !== '';
+      if (!hasSPF && !hasHHAD) return;
+      var gl = hhad.goalLine || '0';
+      matches.push({
+        id: m.matchNumStr || '', date: m.matchDate || '', time: (m.matchTime || '').slice(0,5),
+        league: m.leagueAbbName || '', home: m.homeTeamAbbName || '', away: m.awayTeamAbbName || '',
+        handicap: gl, handicap_val: parseFloat(gl) || 0,
+        spf_win: hasSPF ? parseFloat(had.h) : null, spf_draw: hasSPF ? parseFloat(had.d) : null,
+        spf_lose: hasSPF ? parseFloat(had.a) : null,
+        rqspf_win: hasHHAD ? parseFloat(hhad.h) : null, rqspf_draw: hasHHAD ? parseFloat(hhad.d) : null,
+        rqspf_lose: hasHHAD ? parseFloat(hhad.a) : null,
+      });
+    });
+  });
+  return matches;
+}
 
 // ========== Data Loading ==========
 function loadMatches() {
-  allMatches = BUILTIN_MATCHES;
-  renderMatchList();
-  updateStatus('ready', allMatches.length);
+  updateStatus('loading');
+  tryFetch(0);
+  
+  function tryFetch(idx) {
+    if (idx >= CORS_PROXIES.length) {
+      // 所有代理都失败，用内嵌数据
+      allMatches = BUILTIN_MATCHES;
+      renderMatchList();
+      updateStatus('cached', allMatches.length);
+      return;
+    }
+    var url = CORS_PROXIES[idx] + encodeURIComponent(SPORTTERY_URL);
+    fetch(url, {signal: AbortSignal.timeout(8000)})
+      .then(function(r) { return r.json(); })
+      .then(function(api_data) {
+        var matches = parseSportteryData(api_data);
+        if (matches.length > 0) {
+          allMatches = matches;
+          isLiveData = true;
+          renderMatchList();
+          updateStatus('live', matches.length);
+        } else {
+          tryFetch(idx + 1);
+        }
+      })
+      .catch(function() {
+        tryFetch(idx + 1);
+      });
+  }
 }
 
 function updateStatus(state, count, label) {
   var dot = document.getElementById('liveDot');
   var info = document.getElementById('statusInfo');
   var cnt = document.getElementById('matchCount');
-  
-  dot.className = 'live-dot';
-  info.innerHTML = '📋 竞彩对阵表 <span class="badge-src badge-live">手动输入赔率</span>';
-  cnt.textContent = count + '场比赛';
-  document.getElementById('updateTime').textContent = '赔率请手动输入，预测引擎自动计算';
+  if (state === 'live') {
+    dot.className = 'live-dot';
+    info.innerHTML = '✅ 竞彩实时数据已连接 <span class="badge-src badge-live">体彩官网</span>';
+    cnt.textContent = count + '场比赛';
+    document.getElementById('updateTime').textContent = '数据源: sporttery.cn · 实时更新';
+  } else if (state === 'cached') {
+    dot.className = 'live-dot off';
+    info.innerHTML = '⚠️ 使用内嵌对阵表 <span class="badge-src badge-cached">手动输入赔率</span>';
+    cnt.textContent = (count||0) + '场比赛';
+    document.getElementById('updateTime').textContent = '请手动输入赔率，预测引擎自动计算';
+  } else if (state === 'loading') {
+    dot.className = 'live-dot';
+    info.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px"></span> 获取赔率中...';
+  } else {
+    dot.className = 'live-dot off';
+    info.innerHTML = '❌ 无法连接体彩服务器 <span class="badge-src badge-ai">离线模式</span>';
+  }
 }
 
 // ========== Render Match List ==========
@@ -388,16 +451,15 @@ var calibrationsMap = {};  // match_id -> calibration record
 var calibOpenMatchId = null;  // which match's calib panel is open
 
 function loadCalibrations() {
-  fetch(API_BASE + '/api/calibrations')
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      if (d.data) {
-        calibrationsMap = {};
-        d.data.forEach(function(r) { calibrationsMap[r.match_id] = r; });
-      }
-      renderMatchList();
-    })
-    .catch(function(){});
+  try {
+    var saved = localStorage.getItem('wc_calibrations');
+    if (saved) {
+      var data = JSON.parse(saved);
+      calibrationsMap = {};
+      data.forEach(function(r) { calibrationsMap[r.match_id] = r; });
+    }
+  } catch(e) {}
+  renderMatchList();
 }
 
 // ========== Render Match List ==========
@@ -458,8 +520,31 @@ function selectMatch(idx) {
   renderMatchList();
   document.getElementById('f_home').value = m.home;
   document.getElementById('f_away').value = m.away;
-  // 不清空赔率，保留用户之前输入的值
+  
+  // 如果有实时赔率，自动填入
+  var useRqspf = false;
+  if (m.spf_win !== null && m.spf_win !== undefined) {
+    document.getElementById('f_ho').value = m.spf_win;
+    document.getElementById('f_d').value = m.spf_draw;
+    document.getElementById('f_ao').value = m.spf_lose;
+  } else if (m.rqspf_win !== null && m.rqspf_win !== undefined) {
+    document.getElementById('f_ho').value = m.rqspf_win;
+    document.getElementById('f_d').value = m.rqspf_draw;
+    document.getElementById('f_ao').value = m.rqspf_lose;
+    useRqspf = true;
+  }
+  
+  isLiveData = !useRqspf;
+  updateOddsBadge();
   selectedHandicap = m.handicap_val !== undefined ? m.handicap_val : null;
+  
+  if (useRqspf) {
+    var b = document.getElementById('oddsBadge');
+    b.innerHTML = '<span style="font-size:.7em;color:#eab308">⚠ 该场未开售胜平负，使用让球赔率(让' + (m.handicap||'--') + ')</span>';
+  }
+  
+  // 保存预测供校对
+  if (m.id) lastPredMatchId = m.id;
   runPredict();
 }
 
@@ -1207,37 +1292,98 @@ function submitCalibration(matchId, home, away) {
   var hs = parseInt(hEl ? hEl.value : 0) || 0;
   var as = parseInt(aEl ? aEl.value : 0) || 0;
   
-  var body = {
-    match_id: matchId,
-    home: home,
-    away: away,
-    home_score: hs,
-    away_score: as
+  var actualTotal = hs + as;
+  var actualResult = hs > as ? 'home' : (hs === as ? 'draw' : 'away');
+  
+  var calib = {
+    match_id: matchId, home: home, away: away,
+    actual: { home_score: hs, away_score: as, total: actualTotal, result: actualResult, score_str: hs + '-' + as },
+    calibrated_at: new Date().toLocaleString(),
+    deviation: null, layers: null,
+    calibration_score: 0, grade: 'N/A'
   };
   
-  // 附带预测数据（如果有）
+  // 附带预测数据做偏差分析
   if (lastPrediction && lastPredMatchId === matchId) {
-    body.prediction = lastPrediction;
+    calib = runCalibrationJS(calib, lastPrediction);
   }
   
-  fetch(API_BASE + '/api/calibrate', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(body)
-  })
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      if (d.ok && d.data) {
-        calibrationsMap[matchId] = d.data;
-        calibOpenMatchId = null;
-        renderMatchList();
-        // 在预测结果区域展示校对结果
-        showCalibToast(d.data);
-      }
-    })
-    .catch(function(e) {
-      alert('校对提交失败: ' + e.message);
-    });
+  // 保存到 localStorage
+  calibrationsMap[matchId] = calib;
+  var all = [];
+  for (var k in calibrationsMap) { all.push(calibrationsMap[k]); }
+  try { localStorage.setItem('wc_calibrations', JSON.stringify(all)); } catch(e) {}
+  
+  calibOpenMatchId = null;
+  renderMatchList();
+  showCalibToast(calib);
+}
+
+// JS版校对分析（替代 calibrate.py）
+function runCalibrationJS(calib, pred) {
+  var sp = pred.score_pred || {};
+  var predHomeExp = sp.homeExp || 0;
+  var predAwayExp = sp.awayExp || 0;
+  var actualHome = calib.actual.home_score;
+  var actualAway = calib.actual.away_score;
+  
+  var goalDevHome = actualHome - predHomeExp;
+  var goalDevAway = actualAway - predAwayExp;
+  var goalDevTotal = (actualHome + actualAway) - (predHomeExp + predAwayExp);
+  
+  var scoreInTop = false, scoreRank = null, scoreProb = 0;
+  var topScores = sp.top || [];
+  for (var i = 0; i < topScores.length; i++) {
+    if (topScores[i].h === actualHome && topScores[i].a === actualAway) {
+      scoreInTop = true; scoreRank = i + 1; scoreProb = topScores[i].p; break;
+    }
+  }
+  
+  var actualResult = calib.actual.result;
+  var predWinP = sp.winP || 0, predDrawP = sp.drawP || 0, predLoseP = sp.loseP || 0;
+  var resultCorrect, resultConfidence;
+  if (actualResult === 'home') { resultCorrect = predWinP >= Math.max(predDrawP, predLoseP); resultConfidence = predWinP; }
+  else if (actualResult === 'draw') { resultCorrect = predDrawP >= Math.max(predWinP, predLoseP); resultConfidence = predDrawP; }
+  else { resultCorrect = predLoseP >= Math.max(predWinP, predDrawP); resultConfidence = predLoseP; }
+  
+  calib.deviation = {
+    goal_dev_home: +goalDevHome.toFixed(2), goal_dev_away: +goalDevAway.toFixed(2),
+    goal_dev_total: +goalDevTotal.toFixed(2),
+    pred_home_exp: +predHomeExp.toFixed(2), pred_away_exp: +predAwayExp.toFixed(2),
+    pred_total_exp: +(predHomeExp + predAwayExp).toFixed(2),
+    score_in_top: scoreInTop, score_rank: scoreRank, score_prob: +scoreProb.toFixed(4),
+    result_correct: resultCorrect, result_confidence: +resultConfidence.toFixed(4),
+    win_prob: +predWinP.toFixed(4), draw_prob: +predDrawP.toFixed(4), lose_prob: +predLoseP.toFixed(4),
+    actual_result: actualResult
+  };
+  
+  // 各层校准
+  var layers = {};
+  var layerNames = ['v1','v2','v3','v4','v5','v6','v7','v8','v9','v10','v11','v12'];
+  layerNames.forEach(function(ln) {
+    var l = pred[ln];
+    if (!l) return;
+    var need = !resultCorrect && (l.risk === '低风险' || l.risk === '中风险');
+    layers[ln] = {
+      name: ln.toUpperCase(), risk: l.risk || '低',
+      need_calibration: need,
+      note: resultCorrect && scoreInTop ? '✅ 预测准确' :
+            (resultCorrect ? '⚠ 胜负正确但比分偏差' :
+             (l.risk === '高风险' || l.risk === '极端风险' ? '🔴 已预警高风险' : '🟡 建议上调权重'))
+    };
+  });
+  calib.layers = layers;
+  
+  var calibScore = 100;
+  calibScore -= Math.abs(goalDevHome) * 10 + Math.abs(goalDevAway) * 10;
+  if (!resultCorrect) calibScore -= 30;
+  if (!scoreInTop) calibScore -= 15;
+  if (resultCorrect && resultConfidence > 0.5) calibScore += 10;
+  calibScore = Math.max(0, Math.min(100, calibScore));
+  calib.calibration_score = +calibScore.toFixed(1);
+  calib.grade = calibScore >= 85 ? 'A' : (calibScore >= 70 ? 'B' : (calibScore >= 55 ? 'C' : (calibScore >= 40 ? 'D' : 'F')));
+  
+  return calib;
 }
 
 function showCalibToast(calib) {
@@ -1341,11 +1487,12 @@ function buildDevBar(name, dev, maxVal) {
 
 function deleteCalibration(matchId) {
   if (!confirm('确定删除此校对记录并重新输入？')) return;
-  // 从本地map移除
   delete calibrationsMap[matchId];
+  var all = [];
+  for (var k in calibrationsMap) { all.push(calibrationsMap[k]); }
+  try { localStorage.setItem('wc_calibrations', JSON.stringify(all)); } catch(e) {}
   calibOpenMatchId = matchId;
   renderMatchList();
-  // 服务器端：提交一个空预测的校对会覆盖旧的，这里我们用重新打开面板来处理
 }
 
 // 保存预测结果供校对使用
